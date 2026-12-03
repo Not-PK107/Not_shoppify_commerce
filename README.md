@@ -113,17 +113,8 @@ npm run start
 
 ---
 
-## Application Workflow & Folder Structure
 
-### Storefront & Cart Flow
 
-1. Server Components on `/`, `/products`, `/collections`, and `/products/[handle]` query live catalog data from the Shopify Storefront GraphQL API (`src/lib/shopify.js`) using `X-Shopify-Storefront-Access-Token` strictly on the server.
-2. `RootLayout` (`src/app/layout.js`) fetches store metadata (`getShopInfo`) and loads any active cart via `getServerCart()` from the `shopify_cart_id` `httpOnly` cookie, passing `initialCart` to `CartProvider`.
-3. When a shopper adds a variant on `/products/[handle]`, `CartProvider` invokes the `addItemAction` Server Action (`src/app/actions/cart.js`).
-4. `addItemAction` clamps quantity to `1–99`, appends the line item to the existing Shopify cart (`addToCart`) or creates a new cart (`createCart`), and stores the cart ID in the `shopify_cart_id` cookie (`14`-day `maxAge`).
-5. Quantity updates and removals run through `updateItemQuantityAction` and `removeItemAction` (`updateCartLines` / `removeFromCart`), returning the updated Shopify cart state.
-6. `CartDrawer` displays line items, variant labels, and the Shopify-calculated subtotal.
-7. Clicking Checkout redirects the shopper to Shopify's `https://` hosted `checkoutUrl` to complete payment.
 
 ### Project Structure
 
