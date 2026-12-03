@@ -11,8 +11,6 @@ import {
 } from "@/components/ui/empty";
 import { ProductCard } from "@/components/product/ProductCard";
 
-export const revalidate = 60;
-
 export default async function HomePage() {
   const [shopResult, productsResult] = await Promise.allSettled([
     getShopInfo(),

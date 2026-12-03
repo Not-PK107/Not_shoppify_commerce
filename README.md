@@ -22,7 +22,7 @@ Next.js Shopify Storefront is a full-stack e-commerce application built with the
   - [2. Configure Shopify Credentials](#2-configure-shopify-credentials)
   - [3. Run the Development Server](#3-run-the-development-server)
 - [Key Features](#key-features)
-- [Application Workflow & Folder Structure](#application-workflow--folder-structure)
+- [Project Structure](#project-structure)
 - [Configuration Notes](#configuration-notes)
 - [Deployment](#deployment)
 - [Troubleshooting](#troubleshooting)
@@ -65,7 +65,13 @@ npm install
 
 ### 2. Configure Shopify Credentials
 
-Create a `.env.local` file in the project root (`.env*` is gitignored in [`.gitignore`](./.gitignore)):
+Create a `.env.local` file in the project root by copying [`.env.example`](./.env.example) (`.env*` except `.env.example` is gitignored in [`.gitignore`](./.gitignore)):
+
+```bash
+cp .env.example .env.local
+```
+
+Then fill in your store credentials:
 
 ```env
 SHOPIFY_STORE_DOMAIN=your-store.myshopify.com
@@ -113,21 +119,19 @@ npm run start
 
 ---
 
-
-
-
-### Project Structure
+## Project Structure
 
 ```text
+├── .env.example                          # Example environment variables template
+├── .gitignore                            # Git ignore rules
 ├── components.json                       # shadcn/ui configuration (base-nova, mist, JSX)
 ├── eslint.config.mjs                     # ESLint configuration (eslint-config-next)
 ├── jsconfig.json                         # Path alias (@/* -> ./src/*)
 ├── next.config.mjs                       # Remote image domains & Turbopack CSS loader config
 ├── package.json                          # Scripts and dependencies (npm)
-├── public/                               # Static SVG assets
 └── src/
     ├── app/
-    │   ├── actions/cart.js               # Server Actions for cart get, add, update, remove
+    │   ├── actions/cart.js               # Server Actions for cart add, update, remove
     │   ├── collections/                  # Collections directory and [handle] detail pages
     │   ├── products/                     # Catalogue index and [handle] detail pages
     │   ├── error.js                      # Route error boundary and recovery view
@@ -145,8 +149,7 @@ npm run start
     └── lib/
         ├── cart.js                       # Server-only httpOnly cookie cart helper
         ├── format.js                     # Currency formatter & HTML stripper
-        ├── shopify.js                    # Server-only Shopify Storefront GraphQL client
-        └── utils.js                      # Utility exports
+        └── shopify.js                    # Server-only Shopify Storefront GraphQL client
 ```
 
 ---
@@ -155,52 +158,24 @@ npm run start
 
 - **Styling & Theme Tokens:** Design tokens (`--storefront-surface-hero`, `--storefront-shadow-card`) and utilities (`storefront-container`, `storefront-canvas`, `storefront-surface-hero`, `storefront-heading`) live in `src/app/globals.css` inside `@layer base` and integrate with `components.json` (`base-nova` preset).
 - **Remote Images:** `next.config.mjs` allows HTTPS images from `cdn.shopify.com` and `**.myshopify.com`. Add custom hostnames to `images.remotePatterns` if your store serves media from another domain.
-- **Header Navigation:** Both `/collections` and `/collections/[handle]` routes are active in the app, while `SiteHeader.jsx` currently links to `Home` (`/`) and `All Products` (`/products`).
+- **Header Navigation:** `SiteHeader.jsx` links to `Home` (`/`), `All Products` (`/products`), and `Collections` (`/collections`).
 
 ---
 
 ## Deployment
 
-This application can be deployed using Zoho Catalyst. Depending on the application architecture, you can choose one of the following deployment approaches.
+This is a full-stack Next.js App Router application (Server Components + Server Actions) and can be deployed to any Node.js / Next.js hosting platform (such as Vercel or Zoho Catalyst):
 
-### 1. Deploy using Zoho Catalyst Slate
-
-For the current Next.js application, Zoho Catalyst Slate can be used to deploy the complete project directly from a GitHub repository.
-
-**Steps:**
-
-1. Push the project source code to a GitHub repository.
-2. Log in to the [Zoho Catalyst Console](https://console.catalyst.zoho.in/).
-3. Open your Catalyst project and navigate to Slate.
-4. Choose the option to deploy from a GitHub repository.
-5. Connect your repository and configure the application settings.
-6. Select the appropriate Next.js runtime and configure the build and start commands:
+1. Push your repository to GitHub (ensure `.env.local` is not committed).
+2. Configure the build and start commands on your hosting provider:
    - Build: `npm run build`
    - Start: `npm run start`
-7. Add the required environment variables (`SHOPIFY_STORE_DOMAIN`, `SHOPIFY_STOREFRONT_ACCESS_TOKEN`, and optionally `SHOPIFY_API_VERSION`) through the deployment settings.
-8. Start the deployment and monitor the build logs.
-9. Once deployment is successful, access the application through the generated deployment URL.
-
-### 2. Deploy using Zoho Catalyst AppSail (Separate Backend Architecture)
-
-If you choose to separate the frontend and backend into independent applications, Zoho Catalyst AppSail can be used to deploy the backend as a standalone service.
-
-**Steps:**
-
-1. Separate the backend APIs and business logic from the frontend application.
-2. Prepare the backend as an independently runnable application.
-3. Configure the required runtime, dependencies, and startup command.
-4. Install and configure the Zoho Catalyst CLI.
-5. Initialize or associate the backend with your Catalyst project.
-6. Configure the AppSail service and required environment variables.
-7. Deploy the backend using the supported AppSail deployment workflow.
-8. Obtain the deployed backend API URL.
-9. Configure the frontend to communicate with the deployed backend.
-10. Update CORS settings and production environment variables as required.
+3. Set the required environment variables in your deployment settings:
+   - `SHOPIFY_STORE_DOMAIN`
+   - `SHOPIFY_STOREFRONT_ACCESS_TOKEN`
+   - `SHOPIFY_API_VERSION` (optional, defaults to `2025-01`)
 
 **Important:** Keep API tokens, store credentials, and other sensitive configuration values in environment variables. Never commit secret credentials to your GitHub repository.
-
-For additional information, refer to the [Zoho Catalyst Documentation](https://docs.catalyst.zoho.com/).
 
 ---
 

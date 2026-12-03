@@ -88,7 +88,7 @@ export function ProductDetailsClient({ product }) {
   const selectedVariant = useMemo(() => {
     if (!variants.length) return null;
     if (!options.length) return variants[0];
-    return findMatchingVariant(variants, selectedOptions) || variants[0];
+    return findMatchingVariant(variants, selectedOptions);
   }, [variants, options.length, selectedOptions]);
 
   const activePrice =

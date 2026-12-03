@@ -22,14 +22,20 @@ export const metadata = {
   description: "Explore curated product collections.",
 };
 
+const PAGE_SIZE = 12;
+
 export default async function CollectionsPage({ searchParams }) {
   const resolvedParams = await searchParams;
   const after =
     typeof resolvedParams?.after === "string" ? resolvedParams.after : null;
+  const before =
+    typeof resolvedParams?.before === "string" ? resolvedParams.before : null;
 
   const { collections, pageInfo } = await getCollections({
-    first: 12,
-    after,
+    first: PAGE_SIZE,
+    after: before ? null : after,
+    last: before ? PAGE_SIZE : null,
+    before,
   });
 
   return (
@@ -51,14 +57,14 @@ export default async function CollectionsPage({ searchParams }) {
             ))}
           </div>
 
-          {(after || pageInfo.hasNextPage) && (
+          {(pageInfo.hasPreviousPage || pageInfo.hasNextPage) && (
             <Pagination className="mt-12 border-t pt-6">
               <PaginationContent className="w-full justify-between">
                 <PaginationItem>
-                  {after ? (
+                  {pageInfo.hasPreviousPage && pageInfo.startCursor ? (
                     <PaginationPrevious
-                      href="/collections"
-                      text="First Page"
+                      href={`/collections?before=${encodeURIComponent(pageInfo.startCursor)}`}
+                      text="Previous Page"
                       className="border border-border"
                     />
                   ) : (

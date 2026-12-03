@@ -514,14 +514,32 @@ export async function getProductRecommendations(productId) {
 }
 
 /**
- * Retrieve collections from Shopify with cursor pagination.
+ * Retrieve collections from Shopify with forward/backward cursor pagination.
  */
-export async function getCollections({ first = 12, after = null } = {}) {
+export async function getCollections({
+  first = 12,
+  after = null,
+  last = null,
+  before = null,
+} = {}) {
+  const isBackward = Boolean(before);
+  const pageSize = isBackward ? last || first : first;
+
   const query = /* GraphQL */ `
     ${IMAGE_FRAGMENT}
     ${COLLECTION_FRAGMENT}
-    query GetCollections($first: Int!, $after: String) {
-      collections(first: $first, after: $after) {
+    query GetCollections(
+      $first: Int
+      $after: String
+      $last: Int
+      $before: String
+    ) {
+      collections(
+        first: $first
+        after: $after
+        last: $last
+        before: $before
+      ) {
         pageInfo {
           hasNextPage
           hasPreviousPage
@@ -540,7 +558,12 @@ export async function getCollections({ first = 12, after = null } = {}) {
 
   const data = await shopifyFetch({
     query,
-    variables: { first, after: after || null },
+    variables: {
+      first: isBackward ? null : pageSize,
+      after: isBackward ? null : after || null,
+      last: isBackward ? pageSize : null,
+      before: isBackward ? before : null,
+    },
     revalidate: 60,
     tags: ["collections"],
   });
@@ -558,16 +581,47 @@ export async function getCollections({ first = 12, after = null } = {}) {
 }
 
 /**
+ * Retrieve collection metadata by handle without fetching products.
+ */
+export async function getCollectionByHandle(handle) {
+  if (!handle) return null;
+
+  const query = /* GraphQL */ `
+    ${IMAGE_FRAGMENT}
+    ${COLLECTION_FRAGMENT}
+    query GetCollectionByHandle($handle: String!) {
+      collection(handle: $handle) {
+        ...CollectionFields
+      }
+    }
+  `;
+
+  const data = await shopifyFetch({
+    query,
+    variables: { handle },
+    revalidate: 60,
+    tags: [`collection:${handle}`],
+  });
+
+  return normalizeCollection(data?.collection);
+}
+
+/**
  * Retrieve a collection by handle along with its paginated products.
  */
 export async function getCollectionProducts({
   handle,
   first = 12,
   after = null,
+  last = null,
+  before = null,
   sortKey = "COLLECTION_DEFAULT",
   reverse = false,
 } = {}) {
   if (!handle) return null;
+
+  const isBackward = Boolean(before);
+  const pageSize = isBackward ? last || first : first;
 
   const query = /* GraphQL */ `
     ${IMAGE_FRAGMENT}
@@ -576,8 +630,10 @@ export async function getCollectionProducts({
     ${PRODUCT_CARD_FRAGMENT}
     query GetCollectionProducts(
       $handle: String!
-      $first: Int!
+      $first: Int
       $after: String
+      $last: Int
+      $before: String
       $sortKey: ProductCollectionSortKeys
       $reverse: Boolean
     ) {
@@ -586,6 +642,8 @@ export async function getCollectionProducts({
         products(
           first: $first
           after: $after
+          last: $last
+          before: $before
           sortKey: $sortKey
           reverse: $reverse
         ) {
@@ -610,8 +668,10 @@ export async function getCollectionProducts({
     query,
     variables: {
       handle,
-      first,
-      after: after || null,
+      first: isBackward ? null : pageSize,
+      after: isBackward ? null : after || null,
+      last: isBackward ? pageSize : null,
+      before: isBackward ? before : null,
       sortKey,
       reverse,
     },

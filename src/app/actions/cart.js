@@ -20,33 +20,15 @@ function setCartCookie(cookieStore, cartId) {
   });
 }
 
-export async function getCartAction() {
-  try {
-    const cookieStore = await cookies();
-    const cartId = cookieStore.get(CART_COOKIE_NAME)?.value;
-    if (!cartId) return { ok: true, cart: null };
-
-    const cart = await getCart(cartId);
-    if (!cart) {
-      cookieStore.delete(CART_COOKIE_NAME);
-      return { ok: true, cart: null };
-    }
-
-    return { ok: true, cart };
-  } catch (error) {
-    return {
-      ok: false,
-      error: error?.message || "Unable to load your cart right now.",
-    };
-  }
-}
-
 export async function addItemAction({ merchandiseId, quantity = 1 }) {
   if (!merchandiseId) {
     return { ok: false, error: "Please select a product variant." };
   }
 
-  const safeQuantity = Math.max(1, Math.min(99, Number(quantity) || 1));
+  const rawQuantity = Number(quantity);
+  const safeQuantity = Number.isFinite(rawQuantity)
+    ? Math.max(1, Math.min(99, Math.trunc(rawQuantity)))
+    : 1;
 
   try {
     const cookieStore = await cookies();
@@ -85,6 +67,13 @@ export async function updateItemQuantityAction({ lineId, quantity }) {
     return { ok: false, error: "Invalid cart item." };
   }
 
+  const nextQuantity = Number(quantity);
+  if (!Number.isFinite(nextQuantity)) {
+    return { ok: false, error: "Invalid quantity." };
+  }
+
+  const normalizedQuantity = Math.trunc(nextQuantity);
+
   try {
     const cookieStore = await cookies();
     const cartId = cookieStore.get(CART_COOKIE_NAME)?.value;
@@ -92,13 +81,16 @@ export async function updateItemQuantityAction({ lineId, quantity }) {
       return { ok: false, error: "Your cart session has expired." };
     }
 
-    const nextQuantity = Number(quantity);
     const cart =
-      nextQuantity <= 0
+      normalizedQuantity <= 0
         ? await removeFromCart(cartId, [lineId])
         : await updateCartLines(cartId, [
-            { id: lineId, quantity: Math.min(99, nextQuantity) },
+            { id: lineId, quantity: Math.min(99, normalizedQuantity) },
           ]);
+
+    if (!cart) {
+      cookieStore.delete(CART_COOKIE_NAME);
+    }
 
     return { ok: true, cart };
   } catch (error) {
@@ -122,6 +114,10 @@ export async function removeItemAction({ lineId }) {
     }
 
     const cart = await removeFromCart(cartId, [lineId]);
+    if (!cart) {
+      cookieStore.delete(CART_COOKIE_NAME);
+    }
+
     return { ok: true, cart };
   } catch (error) {
     return {

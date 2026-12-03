@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Package } from "lucide-react";
-import { getCollectionProducts } from "@/lib/shopify";
+import { getCollectionByHandle, getCollectionProducts } from "@/lib/shopify";
 import { stripHtml } from "@/lib/format";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -42,9 +42,11 @@ const COLLECTION_SORT_OPTIONS = [
   { value: "TITLE", label: "Title: A–Z", sortKey: "TITLE", reverse: false },
 ];
 
+const PAGE_SIZE = 12;
+
 export async function generateMetadata({ params }) {
   const { handle } = await params;
-  const collection = await getCollectionProducts({ handle, first: 1 });
+  const collection = await getCollectionByHandle(handle);
 
   if (!collection) {
     return { title: "Collection Not Found" };
@@ -66,6 +68,10 @@ export default async function CollectionDetailPage({ params, searchParams }) {
     typeof resolvedSearchParams?.after === "string"
       ? resolvedSearchParams.after
       : null;
+  const before =
+    typeof resolvedSearchParams?.before === "string"
+      ? resolvedSearchParams.before
+      : null;
   const sortParam =
     typeof resolvedSearchParams?.sort === "string"
       ? resolvedSearchParams.sort
@@ -77,8 +83,10 @@ export default async function CollectionDetailPage({ params, searchParams }) {
 
   const collection = await getCollectionProducts({
     handle,
-    first: 12,
-    after,
+    first: PAGE_SIZE,
+    after: before ? null : after,
+    last: before ? PAGE_SIZE : null,
+    before,
     sortKey: activeSort.sortKey,
     reverse: activeSort.reverse,
   });
@@ -90,15 +98,18 @@ export default async function CollectionDetailPage({ params, searchParams }) {
   const products = collection.products?.items || [];
   const pageInfo = collection.products?.pageInfo || {
     hasNextPage: false,
+    hasPreviousPage: false,
+    startCursor: null,
     endCursor: null,
   };
 
-  function buildPageHref(nextAfter) {
+  function buildPageHref({ nextAfter = null, nextBefore = null } = {}) {
     const query = new URLSearchParams();
     if (activeSort.value !== "COLLECTION_DEFAULT") {
       query.set("sort", activeSort.value);
     }
     if (nextAfter) query.set("after", nextAfter);
+    if (nextBefore) query.set("before", nextBefore);
     const qs = query.toString();
     return qs ? `/collections/${handle}?${qs}` : `/collections/${handle}`;
   }
@@ -178,14 +189,14 @@ export default async function CollectionDetailPage({ params, searchParams }) {
             ))}
           </div>
 
-          {(after || pageInfo.hasNextPage) && (
+          {(pageInfo.hasPreviousPage || pageInfo.hasNextPage) && (
             <Pagination className="mt-12 border-t pt-6">
               <PaginationContent className="w-full justify-between">
                 <PaginationItem>
-                  {after ? (
+                  {pageInfo.hasPreviousPage && pageInfo.startCursor ? (
                     <PaginationPrevious
-                      href={buildPageHref(null)}
-                      text="First Page"
+                      href={buildPageHref({ nextBefore: pageInfo.startCursor })}
+                      text="Previous Page"
                       className="border border-border"
                     />
                   ) : (
@@ -195,7 +206,7 @@ export default async function CollectionDetailPage({ params, searchParams }) {
                 <PaginationItem>
                   {pageInfo.hasNextPage && pageInfo.endCursor ? (
                     <PaginationNext
-                      href={buildPageHref(pageInfo.endCursor)}
+                      href={buildPageHref({ nextAfter: pageInfo.endCursor })}
                       text="Next Page"
                       className="border border-border"
                     />

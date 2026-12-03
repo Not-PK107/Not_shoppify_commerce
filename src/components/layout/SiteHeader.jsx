@@ -38,6 +38,7 @@ export function SiteHeader({ shopName = "Storefront" }) {
   const navLinks = [
     { href: "/", label: "Home" },
     { href: "/products", label: "All Products" },
+    { href: "/collections", label: "Collections" },
   ];
 
   function handleSearchSubmit(event) {

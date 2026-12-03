@@ -139,7 +139,7 @@
     --storefront-surface-subtle: color-mix(in oklch, var(--muted) 92%, var(--primary) 8%);
     --storefront-surface-header: color-mix(in oklch, var(--card) 95%, var(--primary) 5%);
     --storefront-surface-footer: color-mix(in oklch, var(--muted) 88%, var(--primary) 12%);
-    --storefront-surface-media: color-mix(in oklch, var(--accent) 92%, var(--primary) 8%);
+    --storefront-surface-media: color-mix(in oklch, var(--muted) 92%, var(--primary) 8%);
 
     --storefront-shadow-card: 0 2px 6px -1px color-mix(in oklch, var(--foreground) 8%, transparent);
     --storefront-shadow-card-hover: 0 14px 30px -10px color-mix(in oklch, var(--foreground) 18%, transparent);
