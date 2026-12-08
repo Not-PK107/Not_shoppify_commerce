@@ -11,7 +11,16 @@ export function ProductCard({ product }) {
   const primaryImage = product.featuredImage || product.images?.[0];
   const secondaryImage = product.images?.[1];
   const minPrice = product.priceRange?.minVariantPrice;
-  const compareAtPrice = product.compareAtPriceRange?.minVariantPrice;
+  const maxPrice = product.priceRange?.maxVariantPrice;
+  const firstVariant = product.variants?.[0];
+  const compareAtPrice =
+    firstVariant &&
+    minPrice &&
+    Number(firstVariant.price?.amount) === Number(minPrice.amount)
+      ? firstVariant.compareAtPrice
+      : minPrice?.amount === maxPrice?.amount
+        ? product.compareAtPriceRange?.minVariantPrice
+        : null;
 
   const isOnSale =
     compareAtPrice &&

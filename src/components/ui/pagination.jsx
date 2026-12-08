@@ -1,9 +1,9 @@
 import * as React from "react"
-import { cn } from "cn"
+import Link from "next/link"
+import { cn } from "@/lib/utils"
 
 import { Button } from "@/components/ui/button"
-import { HugeiconsIcon } from "@hugeicons/react"
-import { ArrowLeft01Icon, ArrowRight01Icon, MoreHorizontalCircle01Icon } from "@hugeicons/core-free-icons"
+import { ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react"
 
 function Pagination({
   className,
@@ -52,7 +52,7 @@ function PaginationLink({
       className={cn(className)}
       nativeButton={false}
       render={
-        <a
+        <Link
           aria-current={isActive ? "page" : undefined}
           data-slot="pagination-link"
           data-active={isActive}
@@ -75,7 +75,7 @@ function PaginationPrevious({
       className={cn("ps-2!", className)}
       {...props}
     >
-      <HugeiconsIcon icon={ArrowLeft01Icon} strokeWidth={2} data-icon="inline-start" className="rtl:rotate-180" />
+      <ChevronLeft data-icon="inline-start" className="rtl:rotate-180" />
       <span className="hidden sm:block">{text}</span>
     </PaginationLink>
   )
@@ -94,7 +94,7 @@ function PaginationNext({
       {...props}
     >
       <span className="hidden sm:block">{text}</span>
-      <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} data-icon="inline-end" className="rtl:rotate-180" />
+      <ChevronRight data-icon="inline-end" className="rtl:rotate-180" />
     </PaginationLink>
   )
 }
@@ -113,7 +113,7 @@ function PaginationEllipsis({
       )}
       {...props}
     >
-      <HugeiconsIcon icon={MoreHorizontalCircle01Icon} strokeWidth={2} />
+      <MoreHorizontal />
       <span className="sr-only">More pages</span>
     </span>
   )

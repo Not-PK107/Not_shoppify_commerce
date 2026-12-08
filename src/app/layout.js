@@ -1,7 +1,6 @@
-import { Geist, Geist_Mono, Noto_Serif, Public_Sans } from "next/font/google";
+import { Geist, Noto_Serif, Public_Sans } from "next/font/google";
 import "./globals.css";
 import { getShopInfo } from "@/lib/shopify";
-import { getServerCart } from "@/lib/cart";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -9,11 +8,6 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
   subsets: ["latin"],
 });
 
@@ -49,25 +43,20 @@ export async function generateMetadata() {
 }
 
 export default async function RootLayout({ children }) {
-  const [shopResult, cartResult] = await Promise.allSettled([
-    getShopInfo(),
-    getServerCart(),
-  ]);
-
-  const shop =
-    shopResult.status === "fulfilled"
-      ? shopResult.value
-      : { name: "Storefront", description: "" };
-  const initialCart =
-    cartResult.status === "fulfilled" ? cartResult.value : null;
+  let shop = { name: "Storefront", description: "" };
+  try {
+    shop = await getShopInfo();
+  } catch {
+    // Fallback to default branding when Shopify is unreachable
+  }
 
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${notoSerif.variable} ${publicSans.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${notoSerif.variable} ${publicSans.variable} h-full antialiased`}
     >
       <body className="storefront-canvas flex min-h-full flex-col">
-        <CartProvider initialCart={initialCart}>
+        <CartProvider>
           <SiteHeader shopName={shop.name} />
           <main className="flex-1">{children}</main>
           <SiteFooter

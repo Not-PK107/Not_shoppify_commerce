@@ -41,8 +41,7 @@ export function CartDrawer() {
     totalQuantity,
     isOpen,
     setIsOpen,
-    isPending,
-    pendingLineId,
+    pendingLineIds,
     error,
     clearError,
     updateQuantity,
@@ -122,7 +121,7 @@ export function CartDrawer() {
                     const merchandise = line.merchandise;
                     const product = merchandise?.product;
                     const image = merchandise?.image;
-                    const isLineUpdating = pendingLineId === line.id && isPending;
+                    const isLineUpdating = pendingLineIds.includes(line.id);
                     const variantLabel =
                       merchandise?.title && merchandise.title !== "Default Title"
                         ? merchandise.title
@@ -181,7 +180,7 @@ export function CartDrawer() {
                                 type="button"
                                 variant="ghost"
                                 size="icon-xs"
-                                disabled={isPending}
+                                disabled={isLineUpdating}
                                 aria-label="Decrease quantity"
                                 onClick={() =>
                                   updateQuantity(line.id, line.quantity - 1)
@@ -200,7 +199,7 @@ export function CartDrawer() {
                                 type="button"
                                 variant="ghost"
                                 size="icon-xs"
-                                disabled={isPending}
+                                disabled={isLineUpdating}
                                 aria-label="Increase quantity"
                                 onClick={() =>
                                   updateQuantity(line.id, line.quantity + 1)
@@ -214,7 +213,7 @@ export function CartDrawer() {
                               type="button"
                               variant="ghost"
                               size="icon-xs"
-                              disabled={isPending}
+                              disabled={isLineUpdating}
                               aria-label="Remove item"
                               className="text-muted-foreground hover:text-destructive"
                               onClick={() => removeItem(line.id)}

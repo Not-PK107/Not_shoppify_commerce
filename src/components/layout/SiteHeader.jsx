@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Menu, Search, ShoppingBag } from "lucide-react";
 import { useCart } from "@/components/cart/CartProvider";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -24,7 +24,18 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
+
+function SearchQuerySync({ pathname, onSync }) {
+  const searchParams = useSearchParams();
+  const urlQuery = pathname === "/products" ? searchParams.get("q") || "" : "";
+
+  useEffect(() => {
+    onSync(urlQuery);
+  }, [urlQuery, onSync]);
+
+  return null;
+}
 
 export function SiteHeader({ shopName = "Storefront" }) {
   const pathname = usePathname();
@@ -55,6 +66,9 @@ export function SiteHeader({ shopName = "Storefront" }) {
 
   return (
     <header className="storefront-surface-header sticky top-0 z-40 w-full border-b border-border backdrop-blur-md">
+      <Suspense fallback={null}>
+        <SearchQuerySync pathname={pathname} onSync={setSearchQuery} />
+      </Suspense>
       <div className="storefront-container flex h-16 items-center justify-between gap-4">
         {/* Left: Mobile menu + Brand */}
         <div className="flex items-center gap-3">

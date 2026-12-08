@@ -18,7 +18,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { formatMoney } from "@/lib/format";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 function findMatchingVariant(variants, selectedOptions) {
   return (
@@ -93,9 +93,9 @@ export function ProductDetailsClient({ product }) {
 
   const activePrice =
     selectedVariant?.price || product.priceRange?.minVariantPrice;
-  const activeCompareAt =
-    selectedVariant?.compareAtPrice ||
-    product.compareAtPriceRange?.minVariantPrice;
+  const activeCompareAt = selectedVariant
+    ? selectedVariant.compareAtPrice
+    : product.compareAtPriceRange?.minVariantPrice;
 
   const isOnSale =
     activeCompareAt &&
@@ -106,8 +106,37 @@ export function ProductDetailsClient({ product }) {
 
   function handleOptionChange(optionName, value) {
     const nextOptions = { ...selectedOptions, [optionName]: value };
-    setSelectedOptions(nextOptions);
-    const matched = findMatchingVariant(variants, nextOptions);
+    let matched = findMatchingVariant(variants, nextOptions);
+
+    if (!matched) {
+      matched =
+        variants.find(
+          (v) =>
+            v.availableForSale &&
+            v.selectedOptions?.some(
+              (o) => o.name === optionName && o.value === value
+            )
+        ) ||
+        variants.find((v) =>
+          v.selectedOptions?.some(
+            (o) => o.name === optionName && o.value === value
+          )
+        ) ||
+        null;
+
+      if (matched?.selectedOptions) {
+        const syncedOptions = {};
+        for (const opt of matched.selectedOptions) {
+          syncedOptions[opt.name] = opt.value;
+        }
+        setSelectedOptions(syncedOptions);
+      } else {
+        setSelectedOptions(nextOptions);
+      }
+    } else {
+      setSelectedOptions(nextOptions);
+    }
+
     if (matched?.image?.url) {
       setActiveImageUrl(matched.image.url);
     }

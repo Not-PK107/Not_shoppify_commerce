@@ -4,7 +4,6 @@ import { cookies } from "next/headers";
 import {
   addToCart,
   createCart,
-  getCart,
   removeFromCart,
   updateCartLines,
 } from "@/lib/shopify";
@@ -40,8 +39,13 @@ export async function addItemAction({ merchandiseId, quantity = 1 }) {
         cart = await addToCart(existingCartId, [
           { merchandiseId, quantity: safeQuantity },
         ]);
-      } catch {
-        cart = null;
+      } catch (err) {
+        if (err?.isCartNotFound) {
+          cookieStore.delete(CART_COOKIE_NAME);
+          cart = null;
+        } else {
+          throw err;
+        }
       }
     }
 
@@ -94,6 +98,11 @@ export async function updateItemQuantityAction({ lineId, quantity }) {
 
     return { ok: true, cart };
   } catch (error) {
+    if (error?.isCartNotFound) {
+      const cookieStore = await cookies();
+      cookieStore.delete(CART_COOKIE_NAME);
+      return { ok: true, cart: null };
+    }
     return {
       ok: false,
       error: error?.message || "Could not update item quantity.",
@@ -120,6 +129,11 @@ export async function removeItemAction({ lineId }) {
 
     return { ok: true, cart };
   } catch (error) {
+    if (error?.isCartNotFound) {
+      const cookieStore = await cookies();
+      cookieStore.delete(CART_COOKIE_NAME);
+      return { ok: true, cart: null };
+    }
     return {
       ok: false,
       error: error?.message || "Could not remove item from cart.",

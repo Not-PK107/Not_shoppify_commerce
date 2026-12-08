@@ -70,7 +70,7 @@ export default async function ProductDetailPage({ params }) {
         </BreadcrumbList>
       </Breadcrumb>
 
-      <ProductDetailsClient product={product} />
+      <ProductDetailsClient key={product.id} product={product} />
 
       {relatedProducts.length > 0 && (
         <section className="mt-16 border-t border-border pt-14 lg:mt-24">

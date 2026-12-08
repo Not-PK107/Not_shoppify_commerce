@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Layers } from "lucide-react";
 import { getCollections } from "@/lib/shopify";
 import {

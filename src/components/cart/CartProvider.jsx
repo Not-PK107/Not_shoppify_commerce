@@ -4,8 +4,8 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useState,
-  useTransition,
 } from "react";
 import {
   addItemAction,
@@ -19,16 +19,32 @@ export function CartProvider({ initialCart = null, children }) {
   const [cart, setCart] = useState(initialCart);
   const [isOpen, setIsOpen] = useState(false);
   const [error, setError] = useState(null);
-  const [isPending, startTransition] = useTransition();
-  const [pendingLineId, setPendingLineId] = useState(null);
+  const [isAdding, setIsAdding] = useState(false);
+  const [pendingLineIds, setPendingLineIds] = useState([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/cart", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data && "cart" in data) {
+          setCart(data.cart);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const openCart = useCallback(() => setIsOpen(true), []);
   const closeCart = useCallback(() => setIsOpen(false), []);
   const clearError = useCallback(() => setError(null), []);
 
-  const addItem = useCallback((merchandiseId, quantity = 1) => {
+  const addItem = useCallback(async (merchandiseId, quantity = 1) => {
     setError(null);
-    startTransition(async () => {
+    setIsAdding(true);
+    try {
       const result = await addItemAction({ merchandiseId, quantity });
       if (result.ok) {
         setCart(result.cart);
@@ -37,41 +53,50 @@ export function CartProvider({ initialCart = null, children }) {
         setError(result.error || "Failed to add item to cart.");
         setIsOpen(true);
       }
-    });
+    } catch {
+      setError("Failed to add item to cart.");
+      setIsOpen(true);
+    } finally {
+      setIsAdding(false);
+    }
   }, []);
 
-  const updateQuantity = useCallback((lineId, quantity) => {
+  const updateQuantity = useCallback(async (lineId, quantity) => {
     setError(null);
-    setPendingLineId(lineId);
-    startTransition(async () => {
-      try {
-        const result = await updateItemQuantityAction({ lineId, quantity });
-        if (result.ok) {
-          setCart(result.cart);
-        } else {
-          setError(result.error || "Failed to update quantity.");
-        }
-      } finally {
-        setPendingLineId(null);
+    setPendingLineIds((prev) =>
+      prev.includes(lineId) ? prev : [...prev, lineId]
+    );
+    try {
+      const result = await updateItemQuantityAction({ lineId, quantity });
+      if (result.ok) {
+        setCart(result.cart);
+      } else {
+        setError(result.error || "Failed to update quantity.");
       }
-    });
+    } catch {
+      setError("Failed to update quantity.");
+    } finally {
+      setPendingLineIds((prev) => prev.filter((id) => id !== lineId));
+    }
   }, []);
 
-  const removeItem = useCallback((lineId) => {
+  const removeItem = useCallback(async (lineId) => {
     setError(null);
-    setPendingLineId(lineId);
-    startTransition(async () => {
-      try {
-        const result = await removeItemAction({ lineId });
-        if (result.ok) {
-          setCart(result.cart);
-        } else {
-          setError(result.error || "Failed to remove item.");
-        }
-      } finally {
-        setPendingLineId(null);
+    setPendingLineIds((prev) =>
+      prev.includes(lineId) ? prev : [...prev, lineId]
+    );
+    try {
+      const result = await removeItemAction({ lineId });
+      if (result.ok) {
+        setCart(result.cart);
+      } else {
+        setError(result.error || "Failed to remove item.");
       }
-    });
+    } catch {
+      setError("Failed to remove item.");
+    } finally {
+      setPendingLineIds((prev) => prev.filter((id) => id !== lineId));
+    }
   }, []);
 
   const totalQuantity = cart?.totalQuantity ?? 0;
@@ -85,8 +110,8 @@ export function CartProvider({ initialCart = null, children }) {
         setIsOpen,
         openCart,
         closeCart,
-        isPending,
-        pendingLineId,
+        isPending: isAdding,
+        pendingLineIds,
         error,
         clearError,
         addItem,

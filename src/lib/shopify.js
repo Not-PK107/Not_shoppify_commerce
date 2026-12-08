@@ -75,11 +75,9 @@ const PRODUCT_DETAIL_FRAGMENT = /* GraphQL */ `
     handle
     title
     description
-    descriptionHtml
     availableForSale
     productType
     vendor
-    tags
     seo {
       title
       description
@@ -137,15 +135,6 @@ const PRODUCT_DETAIL_FRAGMENT = /* GraphQL */ `
         }
       }
     }
-    collections(first: 5) {
-      edges {
-        node {
-          id
-          handle
-          title
-        }
-      }
-    }
   }
 `;
 
@@ -155,7 +144,6 @@ const COLLECTION_FRAGMENT = /* GraphQL */ `
     handle
     title
     description
-    descriptionHtml
     seo {
       title
       description
@@ -171,15 +159,8 @@ const CART_FRAGMENT = /* GraphQL */ `
     id
     checkoutUrl
     totalQuantity
-    note
     cost {
       subtotalAmount {
-        ...MoneyFields
-      }
-      totalAmount {
-        ...MoneyFields
-      }
-      totalTaxAmount {
         ...MoneyFields
       }
     }
@@ -192,25 +173,11 @@ const CART_FRAGMENT = /* GraphQL */ `
             totalAmount {
               ...MoneyFields
             }
-            amountPerQuantity {
-              ...MoneyFields
-            }
           }
           merchandise {
             ... on ProductVariant {
               id
               title
-              availableForSale
-              price {
-                ...MoneyFields
-              }
-              compareAtPrice {
-                ...MoneyFields
-              }
-              selectedOptions {
-                name
-                value
-              }
               image {
                 ...ImageFields
               }
@@ -311,7 +278,6 @@ function normalizeProduct(product) {
     ...product,
     images: removeEdgesAndNodes(product.images),
     variants: removeEdgesAndNodes(product.variants),
-    collections: removeEdgesAndNodes(product.collections),
   };
 }
 
@@ -349,7 +315,6 @@ function normalizeCart(cart) {
     id: cart.id,
     checkoutUrl: cart.checkoutUrl,
     totalQuantity: cart.totalQuantity ?? 0,
-    note: cart.note ?? "",
     cost: cart.cost,
     lines,
   };
@@ -364,9 +329,6 @@ export async function getShopInfo() {
       shop {
         name
         description
-        primaryDomain {
-          url
-        }
       }
     }
   `;
@@ -377,7 +339,18 @@ export async function getShopInfo() {
     tags: ["shop"],
   });
 
-  return data?.shop || { name: "Storefront", description: "" };
+  const shop = data?.shop || { name: "Storefront", description: "" };
+  const customName = process.env.SHOPIFY_STORE_NAME?.trim();
+  const normalizedName =
+    customName ||
+    (/^pk\s*stores?$/i.test(shop.name?.trim() || "")
+      ? "Modern Storefront"
+      : shop.name || "Storefront");
+
+  return {
+    ...shop,
+    name: normalizedName,
+  };
 }
 
 /**
@@ -687,7 +660,13 @@ function assertNoUserErrors(userErrors) {
     const message = userErrors
       .map((err) => err?.message || "Cart operation failed")
       .join("; ");
-    throw new Error(message);
+    const error = new Error(message);
+    error.isCartNotFound = userErrors.some(
+      (err) =>
+        err?.field?.includes("cartId") ||
+        /cart.*(does not exist|not found|expired)/i.test(err?.message || "")
+    );
+    throw error;
   }
 }
 
