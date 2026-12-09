@@ -21,6 +21,7 @@ vi.mock("@/components/cart/CartProvider", () => ({
 
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { CollectionCard } from "@/components/collection/CollectionCard";
 import { ProductSortSelect } from "@/components/product/ProductSortSelect";
 import {
@@ -133,5 +134,28 @@ describe("Layout, Collection, Sort & Pagination components", () => {
     const nextLink = screen.getByRole("button", { name: "Go to next page" });
     expect(nextLink.tagName).toBe("A");
     expect(nextLink).toHaveAttribute("href", "/products?after=c2");
+  });
+
+  it("ThemeToggle toggles dark class on documentElement and persists to localStorage", () => {
+    document.documentElement.classList.remove("dark");
+    localStorage.removeItem("theme");
+
+    render(<ThemeToggle />);
+
+    const toggle = screen.getByRole("button", { name: "Switch to dark mode" });
+    expect(toggle).toHaveAttribute("aria-pressed", "false");
+
+    fireEvent.click(toggle);
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(localStorage.getItem("theme")).toBe("dark");
+    expect(
+      screen.getByRole("button", { name: "Switch to light mode" })
+    ).toHaveAttribute("aria-pressed", "true");
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Switch to light mode" })
+    );
+    expect(document.documentElement.classList.contains("dark")).toBe(false);
+    expect(localStorage.getItem("theme")).toBe("light");
   });
 });

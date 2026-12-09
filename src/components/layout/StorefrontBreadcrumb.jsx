@@ -1,5 +1,6 @@
 "use client";
 
+import { Fragment } from "react";
 import Link from "next/link";
 import {
   Breadcrumb,
@@ -15,14 +16,14 @@ export function StorefrontBreadcrumb({ items = [], current, className }) {
     <Breadcrumb className={className}>
       <BreadcrumbList className="text-xs sm:text-sm">
         {items.map((item) => (
-          <span key={item.href} className="inline-flex items-center gap-1.5 sm:gap-2.5">
+          <Fragment key={item.href}>
             <BreadcrumbItem>
               <BreadcrumbLink render={<Link href={item.href} />}>
                 {item.label}
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
-          </span>
+          </Fragment>
         ))}
         <BreadcrumbItem>
           <BreadcrumbPage className="truncate font-medium">

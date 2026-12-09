@@ -130,7 +130,11 @@ export function CartDrawer() {
                     return (
                       <li key={line.id} className="flex gap-4 py-4 first:pt-0 last:pb-0">
                         <Link
-                          href={product?.handle ? `/products/${product.handle}` : "/products"}
+                          href={
+                            product?.handle
+                              ? `/products/${encodeURIComponent(product.handle)}`
+                              : "/products"
+                          }
                           onClick={() => setIsOpen(false)}
                           className="relative size-20 shrink-0 overflow-hidden rounded-(--storefront-radius-control) border border-border bg-(--storefront-surface-media)"
                         >
@@ -155,7 +159,7 @@ export function CartDrawer() {
                               <Link
                                 href={
                                   product?.handle
-                                    ? `/products/${product.handle}`
+                                    ? `/products/${encodeURIComponent(product.handle)}`
                                     : "/products"
                                 }
                                 onClick={() => setIsOpen(false)}
@@ -249,6 +253,7 @@ export function CartDrawer() {
                 {isValidCheckoutUrl ? (
                   <a
                     href={checkoutUrl}
+                    rel="noopener noreferrer"
                     className={buttonVariants({
                       size: "lg",
                       className: "h-10 w-full gap-2",

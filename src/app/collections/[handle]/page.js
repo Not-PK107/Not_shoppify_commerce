@@ -122,7 +122,8 @@ export default async function CollectionDetailPage({ params, searchParams }) {
     if (nextAfter) query.set("after", nextAfter);
     if (nextBefore) query.set("before", nextBefore);
     const qs = query.toString();
-    return qs ? `/collections/${handle}?${qs}` : `/collections/${handle}`;
+    const encodedHandle = encodeURIComponent(handle);
+    return qs ? `/collections/${encodedHandle}?${qs}` : `/collections/${encodedHandle}`;
   }
 
   return (
@@ -174,7 +175,7 @@ export default async function CollectionDetailPage({ params, searchParams }) {
 
         <Suspense fallback={null}>
           <ProductSortSelect
-            basePath={`/collections/${handle}`}
+            basePath={`/collections/${encodeURIComponent(handle)}`}
             options={COLLECTION_SORT_OPTIONS}
             currentSort={activeSort.value}
           />

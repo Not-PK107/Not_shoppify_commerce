@@ -7,7 +7,10 @@ export function CollectionCard({ collection }) {
   if (!collection) return null;
 
   return (
-    <Link href={`/collections/${collection.handle}`} className="group block h-full">
+    <Link
+      href={`/collections/${encodeURIComponent(collection.handle)}`}
+      className="group block h-full"
+    >
       <Card className="h-full gap-0 py-0 shadow-(--storefront-shadow-card) transition-all duration-200 hover:ring-ring/60 hover:shadow-(--storefront-shadow-card-hover)">
         <div className="relative aspect-[16/10] w-full overflow-hidden bg-(--storefront-surface-media)">
           {collection.image?.url ? (

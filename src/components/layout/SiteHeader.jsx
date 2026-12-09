@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Menu, Search, ShoppingBag } from "lucide-react";
 import { useCart } from "@/components/cart/CartProvider";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -186,8 +187,9 @@ export function SiteHeader({ shopName = "Catalyst Store" }) {
           })}
         </nav>
 
-        {/* Right: Search Dialog + Cart Trigger */}
+        {/* Right: Search Dialog + Theme Toggle + Cart Trigger */}
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           <Dialog open={searchOpen} onOpenChange={setSearchOpen}>
             <DialogTrigger
               render={

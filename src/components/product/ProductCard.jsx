@@ -30,7 +30,10 @@ export function ProductCard({ product }) {
     Number(compareAtPrice.amount) > Number(minPrice.amount);
 
   return (
-    <Link href={`/products/${product.handle}`} className="group block h-full">
+    <Link
+      href={`/products/${encodeURIComponent(product.handle)}`}
+      className="group block h-full"
+    >
       <Card className="h-full gap-0 py-0 shadow-(--storefront-shadow-card) transition-all duration-200 hover:ring-ring/60 hover:shadow-(--storefront-shadow-card-hover)">
         <div className="relative aspect-[4/5] w-full overflow-hidden bg-(--storefront-surface-media)">
           {primaryImage?.url ? (
