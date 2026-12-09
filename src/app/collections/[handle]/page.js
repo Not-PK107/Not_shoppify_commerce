@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Package } from "lucide-react";
-import { getCollectionByHandle, getCollectionProducts } from "@/lib/shopify";
+import { getCollectionProducts } from "@/lib/shopify";
 import { stripHtml } from "@/lib/format";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -46,18 +46,42 @@ const PAGE_SIZE = 12;
 
 export async function generateMetadata({ params }) {
   const { handle } = await params;
-  const collection = await getCollectionByHandle(handle);
+  const collection = await getCollectionProducts({ handle });
 
   if (!collection) {
     return { title: "Collection Not Found" };
   }
 
+  const title = collection.seo?.title || collection.title;
+  const description =
+    collection.seo?.description ||
+    stripHtml(collection.description).slice(0, 160) ||
+    collection.title;
+
   return {
-    title: collection.seo?.title || collection.title,
-    description:
-      collection.seo?.description ||
-      stripHtml(collection.description).slice(0, 160) ||
-      collection.title,
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      ...(collection.image?.url
+        ? {
+            images: [
+              {
+                url: collection.image.url,
+                alt: collection.image.altText || collection.title,
+              },
+            ],
+          }
+        : {}),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      ...(collection.image?.url ? { images: [collection.image.url] } : {}),
+    },
   };
 }
 

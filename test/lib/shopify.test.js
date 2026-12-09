@@ -54,6 +54,7 @@ describe("shopify client", () => {
       "https://demo-store.myshopify.com/api/2025-01/graphql.json",
       expect.objectContaining({
         method: "POST",
+        signal: expect.any(AbortSignal),
         headers: expect.objectContaining({
           "X-Shopify-Storefront-Access-Token": "test-token",
         }),

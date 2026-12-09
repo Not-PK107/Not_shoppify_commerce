@@ -39,6 +39,8 @@ import CollectionDetailPage, {
 } from "@/app/collections/[handle]/page";
 import NotFound from "@/app/not-found";
 import GlobalError from "@/app/error";
+import robots from "@/app/robots";
+import sitemap from "@/app/sitemap";
 
 const sampleProduct = {
   id: "p1",
@@ -134,14 +136,13 @@ describe("App Router pages", () => {
     );
     expect(screen.getByText("Summer")).toBeInTheDocument();
 
-    mockShopify.getCollectionByHandle.mockResolvedValue(null);
+    mockShopify.getCollectionProducts.mockResolvedValue(null);
     expect(
       await generateCollectionMetadata({
         params: Promise.resolve({ handle: "missing" }),
       })
     ).toEqual({ title: "Collection Not Found" });
 
-    mockShopify.getCollectionProducts.mockResolvedValue(null);
     await expect(
       CollectionDetailPage({
         params: Promise.resolve({ handle: "missing" }),
@@ -158,5 +159,33 @@ describe("App Router pages", () => {
     render(<GlobalError reset={reset} />);
     fireEvent.click(screen.getByRole("button", { name: "Try Again" }));
     expect(reset).toHaveBeenCalled();
+  });
+
+  it("robots and sitemap generate expected SEO entries and handle errors", async () => {
+    const robotsConfig = robots();
+    expect(robotsConfig.rules[0].disallow).toContain("/api/");
+    expect(robotsConfig.sitemap).toMatch(/\/sitemap\.xml$/);
+
+    mockShopify.getProducts.mockResolvedValue({
+      products: [{ handle: "tee" }],
+    });
+    mockShopify.getCollections.mockResolvedValue({
+      collections: [{ handle: "summer" }],
+    });
+
+    const entries = await sitemap();
+    expect(entries.map((e) => e.url)).toEqual(
+      expect.arrayContaining([
+        expect.stringMatching(/\/products$/),
+        expect.stringMatching(/\/collections$/),
+        expect.stringMatching(/\/products\/tee$/),
+        expect.stringMatching(/\/collections\/summer$/),
+      ])
+    );
+
+    mockShopify.getProducts.mockRejectedValue(new Error("Offline"));
+    mockShopify.getCollections.mockRejectedValue(new Error("Offline"));
+    const fallbackEntries = await sitemap();
+    expect(fallbackEntries).toHaveLength(3);
   });
 });

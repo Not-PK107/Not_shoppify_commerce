@@ -24,12 +24,37 @@ export async function generateMetadata({ params }) {
     return { title: "Product Not Found" };
   }
 
+  const title = product.seo?.title || product.title;
+  const description =
+    product.seo?.description ||
+    stripHtml(product.description).slice(0, 160) ||
+    product.title;
+  const image = product.featuredImage || product.images?.[0];
+
   return {
-    title: product.seo?.title || product.title,
-    description:
-      product.seo?.description ||
-      stripHtml(product.description).slice(0, 160) ||
-      product.title,
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      ...(image?.url
+        ? {
+            images: [
+              {
+                url: image.url,
+                alt: image.altText || product.title,
+              },
+            ],
+          }
+        : {}),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      ...(image?.url ? { images: [image.url] } : {}),
+    },
   };
 }
 

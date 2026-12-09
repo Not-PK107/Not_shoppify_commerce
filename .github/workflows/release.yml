@@ -17,27 +17,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Verify project
+        uses: ./.github/actions/setup-and-verify
         with:
-          node-version: 22
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Run ESLint
-        run: npm run lint
-
-      - name: Run test suite
-        run: npm test
-
-      - name: Build Next.js application
-        env:
-          SHOPIFY_STORE_DOMAIN: ${{ secrets.SHOPIFY_STORE_DOMAIN || 'example.myshopify.com' }}
-          SHOPIFY_STOREFRONT_ACCESS_TOKEN: ${{ secrets.SHOPIFY_STOREFRONT_ACCESS_TOKEN || 'ci-placeholder-token' }}
-          SHOPIFY_API_VERSION: ${{ vars.SHOPIFY_API_VERSION || '2025-01' }}
-        run: npm run build
+          shopify-store-domain: ${{ secrets.SHOPIFY_STORE_DOMAIN || 'example.myshopify.com' }}
+          shopify-storefront-access-token: ${{ secrets.SHOPIFY_STOREFRONT_ACCESS_TOKEN || 'ci-placeholder-token' }}
+          shopify-api-version: ${{ vars.SHOPIFY_API_VERSION || '2025-01' }}
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2

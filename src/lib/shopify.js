@@ -237,6 +237,7 @@ async function shopifyFetch({
       "X-Shopify-Storefront-Access-Token": storefrontToken,
     },
     body: JSON.stringify({ query, variables }),
+    signal: AbortSignal.timeout(10_000),
   };
 
   if (cache) {

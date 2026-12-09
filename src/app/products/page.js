@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Package, Search, X } from "lucide-react";
 import { getProducts } from "@/lib/shopify";
+import { sanitizeSearchQuery } from "@/lib/format";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -60,7 +61,7 @@ export default async function ProductsPage({ searchParams }) {
     before,
     sortKey: activeSort.sortKey,
     reverse: activeSort.reverse,
-    query: queryText,
+    query: sanitizeSearchQuery(queryText),
   });
 
   function buildPageHref({ nextAfter = null, nextBefore = null } = {}) {

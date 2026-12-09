@@ -31,6 +31,7 @@ describe("getServerCart & /api/cart", () => {
     expect(await getServerCart()).toEqual(fakeCart);
     const response = await GET();
     expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("no-store, private");
     expect(await response.json()).toEqual({ cart: fakeCart });
   });
 

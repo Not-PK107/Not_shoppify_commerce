@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatMoney, stripHtml } from "@/lib/format";
+import { formatMoney, sanitizeSearchQuery, stripHtml } from "@/lib/format";
 
 describe("formatMoney", () => {
   it("formats standard USD MoneyV2 values", () => {
@@ -41,5 +41,22 @@ describe("stripHtml", () => {
     expect(stripHtml("")).toBe("");
     expect(stripHtml(null)).toBe("");
     expect(stripHtml(undefined)).toBe("");
+  });
+});
+
+describe("sanitizeSearchQuery", () => {
+  it("strips operator punctuation and quotes boolean keywords", () => {
+    expect(sanitizeSearchQuery('title:hoodie OR jacket (blue) "sale"')).toBe(
+      'title hoodie "OR" jacket blue sale'
+    );
+    expect(sanitizeSearchQuery("NOT wool AND cotton")).toBe(
+      '"NOT" wool "AND" cotton'
+    );
+  });
+
+  it("handles empty or non-string inputs", () => {
+    expect(sanitizeSearchQuery("   ")).toBe("");
+    expect(sanitizeSearchQuery(null)).toBe("");
+    expect(sanitizeSearchQuery(undefined)).toBe("");
   });
 });

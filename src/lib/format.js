@@ -28,3 +28,21 @@ export function stripHtml(html) {
   if (!html) return ""
   return html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()
 }
+
+/**
+ * Sanitize user search input before passing it to Shopify's Storefront search query.
+ * Strips query operator punctuation and quotes boolean keywords so they match literally.
+ */
+export function sanitizeSearchQuery(rawQuery) {
+  if (!rawQuery || typeof rawQuery !== "string") return ""
+  const cleaned = rawQuery
+    .replace(/[:()\\"]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+  if (!cleaned) return ""
+
+  return cleaned
+    .split(" ")
+    .map((token) => (/^(AND|OR|NOT)$/i.test(token) ? `"${token}"` : token))
+    .join(" ")
+}
