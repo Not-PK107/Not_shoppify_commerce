@@ -50,7 +50,6 @@ export function SiteHeader({ shopName = "Catalyst Store" }) {
   const navLinks = [
     { href: "/", label: "Home" },
     { href: "/products", label: "All Products" },
-    { href: "/collections", label: "Collections" },
   ];
 
   function handleSearchSubmit(event) {

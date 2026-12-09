@@ -3,9 +3,6 @@ import {
   addToCart,
   createCart,
   getCart,
-  getCollectionByHandle,
-  getCollectionProducts,
-  getCollections,
   getProductByHandle,
   getProductRecommendations,
   getProducts,
@@ -145,45 +142,12 @@ describe("shopify client", () => {
     expect(recs[0].handle).toBe("cap");
   });
 
-  it("handles collections and collection products", async () => {
-    expect(await getCollectionByHandle("")).toBeNull();
-    expect(await getCollectionProducts({ handle: "" })).toBeNull();
-
-    global.fetch = mockFetchOk({
-      collections: {
-        pageInfo: { hasNextPage: false, hasPreviousPage: false },
-        edges: [{ node: { id: "col1", handle: "summer", title: "Summer" } }],
-      },
-    });
-    const cols = await getCollections();
-    expect(cols.collections).toHaveLength(1);
-
-    global.fetch = mockFetchOk({
-      collection: { id: "col1", handle: "summer", title: "Summer" },
-    });
-    expect((await getCollectionByHandle("summer")).title).toBe("Summer");
-
-    global.fetch = mockFetchOk({
-      collection: {
-        id: "col1",
-        handle: "summer",
-        title: "Summer",
-        products: {
-          pageInfo: { hasNextPage: false, hasPreviousPage: false },
-          edges: [{ node: { id: "p1", handle: "tee", images: { edges: [] }, variants: { edges: [] } } }],
-        },
-      },
-    });
-    const colWithProducts = await getCollectionProducts({ handle: "summer" });
-    expect(colWithProducts.products.items).toHaveLength(1);
-
+  it("fetches sitemap handles", async () => {
     global.fetch = mockFetchOk({
       products: { edges: [{ node: { handle: "tee" } }] },
-      collections: { edges: [{ node: { handle: "summer" } }] },
     });
     expect(await getSitemapHandles()).toEqual({
       productHandles: ["tee"],
-      collectionHandles: ["summer"],
     });
   });
 

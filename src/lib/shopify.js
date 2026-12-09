@@ -138,22 +138,6 @@ const PRODUCT_DETAIL_FRAGMENT = /* GraphQL */ `
   }
 `;
 
-const COLLECTION_FRAGMENT = /* GraphQL */ `
-  fragment CollectionFields on Collection {
-    id
-    handle
-    title
-    description
-    seo {
-      title
-      description
-    }
-    image {
-      ...ImageFields
-    }
-  }
-`;
-
 const CART_FRAGMENT = /* GraphQL */ `
   fragment CartFields on Cart {
     id
@@ -279,20 +263,6 @@ function normalizeProduct(product) {
     ...product,
     images: removeEdgesAndNodes(product.images),
     variants: removeEdgesAndNodes(product.variants),
-  };
-}
-
-function normalizeCollection(collection) {
-  if (!collection) return null;
-
-  return {
-    ...collection,
-    products: collection.products
-      ? {
-          items: removeEdgesAndNodes(collection.products).map(normalizeProduct),
-          pageInfo: collection.products.pageInfo,
-        }
-      : undefined,
   };
 }
 
@@ -503,80 +473,12 @@ export async function getProductRecommendations(productId) {
 }
 
 /**
- * Retrieve collections from Shopify with forward/backward cursor pagination.
- */
-export async function getCollections({
-  first = 12,
-  after = null,
-  last = null,
-  before = null,
-} = {}) {
-  const paginationVars = buildPaginationVariables({
-    first,
-    after,
-    last,
-    before,
-  });
-
-  const query = /* GraphQL */ `
-    ${IMAGE_FRAGMENT}
-    ${COLLECTION_FRAGMENT}
-    query GetCollections(
-      $first: Int
-      $after: String
-      $last: Int
-      $before: String
-    ) {
-      collections(
-        first: $first
-        after: $after
-        last: $last
-        before: $before
-      ) {
-        pageInfo {
-          hasNextPage
-          hasPreviousPage
-          startCursor
-          endCursor
-        }
-        edges {
-          cursor
-          node {
-            ...CollectionFields
-          }
-        }
-      }
-    }
-  `;
-
-  const data = await shopifyFetch({
-    query,
-    variables: paginationVars,
-    revalidate: 60,
-    tags: ["collections"],
-  });
-
-  const connection = data?.collections;
-  return {
-    collections: removeEdgesAndNodes(connection).map(normalizeCollection),
-    pageInfo: connection?.pageInfo || EMPTY_PAGE_INFO,
-  };
-}
-
-/**
  * Lightweight handle-only query for sitemap generation.
  */
 export async function getSitemapHandles({ first = 100 } = {}) {
   const query = /* GraphQL */ `
     query GetSitemapHandles($first: Int!) {
       products(first: $first) {
-        edges {
-          node {
-            handle
-          }
-        }
-      }
-      collections(first: $first) {
         edges {
           node {
             handle
@@ -590,118 +492,12 @@ export async function getSitemapHandles({ first = 100 } = {}) {
     query,
     variables: { first },
     revalidate: 300,
-    tags: ["products", "collections"],
+    tags: ["products"],
   });
 
   return {
     productHandles: removeEdgesAndNodes(data?.products).map((p) => p.handle),
-    collectionHandles: removeEdgesAndNodes(data?.collections).map(
-      (c) => c.handle
-    ),
   };
-}
-
-/**
- * Retrieve collection metadata by handle without fetching products.
- */
-export async function getCollectionByHandle(handle) {
-  if (!handle) return null;
-
-  const query = /* GraphQL */ `
-    ${IMAGE_FRAGMENT}
-    ${COLLECTION_FRAGMENT}
-    query GetCollectionByHandle($handle: String!) {
-      collection(handle: $handle) {
-        ...CollectionFields
-      }
-    }
-  `;
-
-  const data = await shopifyFetch({
-    query,
-    variables: { handle },
-    revalidate: 60,
-    tags: [`collection:${handle}`],
-  });
-
-  return normalizeCollection(data?.collection);
-}
-
-/**
- * Retrieve a collection by handle along with its paginated products.
- */
-export async function getCollectionProducts({
-  handle,
-  first = 12,
-  after = null,
-  last = null,
-  before = null,
-  sortKey = "COLLECTION_DEFAULT",
-  reverse = false,
-} = {}) {
-  if (!handle) return null;
-
-  const paginationVars = buildPaginationVariables({
-    first,
-    after,
-    last,
-    before,
-  });
-
-  const query = /* GraphQL */ `
-    ${IMAGE_FRAGMENT}
-    ${MONEY_FRAGMENT}
-    ${COLLECTION_FRAGMENT}
-    ${PRODUCT_CARD_FRAGMENT}
-    query GetCollectionProducts(
-      $handle: String!
-      $first: Int
-      $after: String
-      $last: Int
-      $before: String
-      $sortKey: ProductCollectionSortKeys
-      $reverse: Boolean
-    ) {
-      collection(handle: $handle) {
-        ...CollectionFields
-        products(
-          first: $first
-          after: $after
-          last: $last
-          before: $before
-          sortKey: $sortKey
-          reverse: $reverse
-        ) {
-          pageInfo {
-            hasNextPage
-            hasPreviousPage
-            startCursor
-            endCursor
-          }
-          edges {
-            cursor
-            node {
-              ...ProductCardFields
-            }
-          }
-        }
-      }
-    }
-  `;
-
-  const data = await shopifyFetch({
-    query,
-    variables: {
-      handle,
-      ...paginationVars,
-      sortKey,
-      reverse,
-    },
-    revalidate: 60,
-    tags: [`collection:${handle}`],
-  });
-
-  return normalizeCollection(data?.collection);
 }
 
 function assertNoUserErrors(userErrors) {

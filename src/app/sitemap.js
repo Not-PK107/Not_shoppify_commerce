@@ -5,16 +5,14 @@ const siteUrl =
   "http://localhost:3000";
 
 export default async function sitemap() {
-  const staticRoutes = ["", "/products", "/collections"].map((route) => ({
+  const staticRoutes = ["", "/products"].map((route) => ({
     url: `${siteUrl}${route}`,
     changeFrequency: "daily",
     priority: route === "" ? 1.0 : 0.8,
   }));
 
   try {
-    const { productHandles, collectionHandles } = await getSitemapHandles({
-      first: 100,
-    });
+    const { productHandles } = await getSitemapHandles({ first: 100 });
 
     const productRoutes = productHandles.map((handle) => ({
       url: `${siteUrl}/products/${encodeURIComponent(handle)}`,
@@ -22,13 +20,7 @@ export default async function sitemap() {
       priority: 0.7,
     }));
 
-    const collectionRoutes = collectionHandles.map((handle) => ({
-      url: `${siteUrl}/collections/${encodeURIComponent(handle)}`,
-      changeFrequency: "daily",
-      priority: 0.7,
-    }));
-
-    return [...staticRoutes, ...productRoutes, ...collectionRoutes];
+    return [...staticRoutes, ...productRoutes];
   } catch {
     return staticRoutes;
   }

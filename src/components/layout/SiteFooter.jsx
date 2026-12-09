@@ -43,14 +43,6 @@ export function SiteFooter({ shopName = "Catalyst Store", shopDescription = "" }
               </li>
               <li>
                 <Link
-                  href="/collections"
-                  className="text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  Collections
-                </Link>
-              </li>
-              <li>
-                <Link
                   href="/products?sort=CREATED_AT"
                   className="text-muted-foreground transition-colors hover:text-foreground"
                 >

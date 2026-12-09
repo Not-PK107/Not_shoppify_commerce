@@ -10,9 +10,6 @@ const { mockNotFound, mockShopify } = vi.hoisted(() => ({
     getProducts: vi.fn(),
     getProductByHandle: vi.fn(),
     getProductRecommendations: vi.fn(),
-    getCollections: vi.fn(),
-    getCollectionByHandle: vi.fn(),
-    getCollectionProducts: vi.fn(),
     getSitemapHandles: vi.fn(),
   },
 }));
@@ -35,10 +32,6 @@ import ProductDetailPage, {
   generateMetadata as generateProductMetadata,
 } from "@/app/products/[handle]/page";
 import { RelatedProducts } from "@/components/product/RelatedProducts";
-import CollectionsPage from "@/app/collections/page";
-import CollectionDetailPage, {
-  generateMetadata as generateCollectionMetadata,
-} from "@/app/collections/[handle]/page";
 import NotFound from "@/app/not-found";
 import GlobalError from "@/app/error";
 import robots from "@/app/robots";
@@ -134,31 +127,6 @@ describe("App Router pages", () => {
     expect(screen.getByText("Related Cap")).toBeInTheDocument();
   });
 
-  it("CollectionsPage and CollectionDetailPage handle data and notFound", async () => {
-    mockShopify.getCollections.mockResolvedValue({
-      collections: [{ id: "c1", handle: "summer", title: "Summer" }],
-      pageInfo: { hasNextPage: false, hasPreviousPage: false },
-    });
-    render(
-      await CollectionsPage({ searchParams: Promise.resolve({}) })
-    );
-    expect(screen.getByText("Summer")).toBeInTheDocument();
-
-    mockShopify.getCollectionProducts.mockResolvedValue(null);
-    expect(
-      await generateCollectionMetadata({
-        params: Promise.resolve({ handle: "missing" }),
-      })
-    ).toEqual({ title: "Collection Not Found" });
-
-    await expect(
-      CollectionDetailPage({
-        params: Promise.resolve({ handle: "missing" }),
-        searchParams: Promise.resolve({}),
-      })
-    ).rejects.toThrow("NEXT_NOT_FOUND");
-  });
-
   it("NotFound and GlobalError render expected actions", () => {
     render(<NotFound />);
     expect(screen.getByText("Page not found")).toBeInTheDocument();
@@ -176,21 +144,18 @@ describe("App Router pages", () => {
 
     mockShopify.getSitemapHandles.mockResolvedValue({
       productHandles: ["tee"],
-      collectionHandles: ["summer"],
     });
 
     const entries = await sitemap();
     expect(entries.map((e) => e.url)).toEqual(
       expect.arrayContaining([
         expect.stringMatching(/\/products$/),
-        expect.stringMatching(/\/collections$/),
         expect.stringMatching(/\/products\/tee$/),
-        expect.stringMatching(/\/collections\/summer$/),
       ])
     );
 
     mockShopify.getSitemapHandles.mockRejectedValue(new Error("Offline"));
     const fallbackEntries = await sitemap();
-    expect(fallbackEntries).toHaveLength(3);
+    expect(fallbackEntries).toHaveLength(2);
   });
 });

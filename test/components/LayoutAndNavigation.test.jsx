@@ -22,7 +22,6 @@ vi.mock("@/components/cart/CartProvider", () => ({
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
-import { CollectionCard } from "@/components/collection/CollectionCard";
 import { ProductSortSelect } from "@/components/product/ProductSortSelect";
 import {
   Pagination,
@@ -65,32 +64,9 @@ describe("Layout, Collection, Sort & Pagination components", () => {
     );
     expect(screen.getByText("Nordic Shop")).toBeInTheDocument();
     expect(screen.getByText("Curated goods.")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Collections" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "All Products" })).toHaveAttribute(
       "href",
-      "/collections"
-    );
-  });
-
-  it("CollectionCard handles missing collection and renders valid collection", () => {
-    const { container } = render(<CollectionCard collection={null} />);
-    expect(container).toBeEmptyDOMElement();
-
-    render(
-      <CollectionCard
-        collection={{
-          id: "c1",
-          handle: "winter",
-          title: "Winter",
-          description: "Warm layers",
-          image: { url: "https://cdn.shopify.com/w.jpg", altText: "Winter" },
-        }}
-      />
-    );
-    expect(screen.getByText("Winter")).toBeInTheDocument();
-    expect(screen.getByText("Warm layers")).toBeInTheDocument();
-    expect(screen.getByRole("link")).toHaveAttribute(
-      "href",
-      "/collections/winter"
+      "/products"
     );
   });
 
