@@ -3,7 +3,8 @@ import Link from "next/link";
 import { Package, Search, X } from "lucide-react";
 import { getProducts } from "@/lib/shopify";
 import { sanitizeSearchQuery } from "@/lib/format";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { Input } from "@/components/ui/input";
 import {
   Empty,

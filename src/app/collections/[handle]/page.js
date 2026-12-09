@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { Package } from "lucide-react";
 import { getCollectionProducts } from "@/lib/shopify";
 import { stripHtml } from "@/lib/format";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/card";
 import {
   Breadcrumb,

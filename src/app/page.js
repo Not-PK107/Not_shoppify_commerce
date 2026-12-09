@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Package } from "lucide-react";
 import { getProducts, getShopInfo } from "@/lib/shopify";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import {
   Empty,
   EmptyDescription,
