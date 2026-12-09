@@ -15,7 +15,8 @@ vi.mock("next/image", () => ({
 }));
 
 vi.mock("next/link", () => ({
-  default: function MockLink({ href, children, ...props }) {
+  default: function MockLink({ href, children, prefetch, ...props }) {
+    void prefetch;
     const resolvedHref =
       typeof href === "string" ? href : href?.pathname || "/";
     return React.createElement(

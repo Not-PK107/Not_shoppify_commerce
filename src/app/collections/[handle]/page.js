@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { StorefrontLink as Link } from "@/components/layout/StorefrontLink";
 import { notFound } from "next/navigation";
 import { Package } from "lucide-react";
 import { getCollectionProducts } from "@/lib/shopify";

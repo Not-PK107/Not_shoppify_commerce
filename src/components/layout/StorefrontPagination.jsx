@@ -18,6 +18,7 @@ export function StorefrontPagination({ previousHref, nextHref }) {
           {previousHref ? (
             <PaginationPrevious
               href={previousHref}
+              prefetch={false}
               text="Previous Page"
               className="border border-border"
             />
@@ -29,6 +30,7 @@ export function StorefrontPagination({ previousHref, nextHref }) {
           {nextHref ? (
             <PaginationNext
               href={nextHref}
+              prefetch={false}
               text="Next Page"
               className="border border-border"
             />

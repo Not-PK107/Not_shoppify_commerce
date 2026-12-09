@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { StorefrontLink as Link } from "@/components/layout/StorefrontLink";
 import { ArrowRight, Package } from "lucide-react";
 import { getProducts, getShopInfo } from "@/lib/shopify";
 import { buttonVariants } from "@/components/ui/button-variants";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { StorefrontLink as Link } from "@/components/layout/StorefrontLink";
 import { Separator } from "@/components/ui/separator";
 
 export function SiteFooter({ shopName = "Catalyst Store", shopDescription = "" }) {

@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
-import Link from "next/link";
+import { StorefrontLink as Link } from "@/components/layout/StorefrontLink";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Menu, Search, ShoppingBag } from "lucide-react";
 import { useCart } from "@/components/cart/CartProvider";

@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import Link from "next/link";
+import { StorefrontLink as Link } from "@/components/layout/StorefrontLink";
 import { Package } from "lucide-react";
 import { getProducts } from "@/lib/shopify";
 import { sanitizeSearchQuery } from "@/lib/format";

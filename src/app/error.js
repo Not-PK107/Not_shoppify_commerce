@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { StorefrontLink as Link } from "@/components/layout/StorefrontLink";
 import { Button, buttonVariants } from "@/components/ui/button";
 
 export default function GlobalError({ reset }) {
