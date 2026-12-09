@@ -6,11 +6,6 @@ Next.js Shopify Storefront is a full-stack e-commerce application built with the
 
 [![CI](https://github.com/Not-PK107/Not_shoppify_commerce/actions/workflows/ci.yml/badge.svg)](https://github.com/Not-PK107/Not_shoppify_commerce/actions/workflows/ci.yml)
 [![Version](https://img.shields.io/github/v/tag/Not-PK107/Not_shoppify_commerce?label=version&sort=semver)](https://github.com/Not-PK107/Not_shoppify_commerce/releases)
-[![Next.js](https://img.shields.io/badge/Next.js-16.4.6-000000?style=flat&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
-[![React](https://img.shields.io/badge/React-19.3.0-149ECA?style=flat&logo=react&logoColor=white)](https://react.dev/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.3.3-06B6D4?style=flat&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![Shopify Storefront API](https://img.shields.io/badge/Shopify-Storefront_API-7AB55C?style=flat&logo=shopify&logoColor=white)](https://shopify.dev/docs/api/storefront)
-[![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-base--nova-18181B?style=flat)](https://ui.shadcn.com/)
 
 ---
 
@@ -99,7 +94,7 @@ npm run build
 npm run start
 ```
 
----
+
 
 
 
@@ -148,20 +143,49 @@ npm run start
 
 ---
 
-## Deployment
+## Deployment 
 
-This is a full-stack Next.js App Router application (Server Components + Server Actions) and can be deployed to any Node.js / Next.js hosting platform (such as Vercel or Zoho Catalyst):
+This Next.js App Router storefront (SSR, ISR, Server Actions, and API routes) can be deployed to **Zoho Catalyst Slate** via Git-based deployments or the Catalyst CLI:
 
-1. Push your repository to GitHub (ensure `.env.local` is not committed).
-2. Configure the build and start commands on your hosting provider:
-   - Build: `npm run build`
-   - Start: `npm run start`
-3. Set the required environment variables in your deployment settings:
-   - `SHOPIFY_STORE_DOMAIN`
-   - `SHOPIFY_STOREFRONT_ACCESS_TOKEN`
-   - `SHOPIFY_API_VERSION` (optional, defaults to `2025-01`)
+### 1. Activate Slate & Install Catalyst CLI
+1. Open the [Zoho Catalyst Console](https://console.catalyst.zoho.com/), select your project, go to **Slate** in the left sidebar, and click **Start Exploring** (one-time activation).
+2. Install and authenticate the Catalyst CLI if you haven't already:
+   ```bash
+   npm install -g zcatalyst-cli
+   catalyst login
+   ```
 
-**Important:** Keep API tokens, store credentials, and other sensitive configuration values in environment variables. Never commit secret credentials to your GitHub repository.
+### 2. Link the Next.js Project to Slate
+From the `nextjs_shoppify/` project root, link the app with the `nextjs` framework (or connect your GitHub repository directly from **Slate → Create App** in the Catalyst Console):
+```bash
+catalyst slate:link --source . --name catalyst-store --framework nextjs -ni
+```
+
+### 3. Configure Environment Variables
+In the Catalyst Console under **Slate → Settings → Environment Variables**, add:
+- `SHOPIFY_STORE_DOMAIN` (e.g., `your-store.myshopify.com`)
+- `SHOPIFY_STOREFRONT_ACCESS_TOKEN`
+- `SHOPIFY_API_VERSION` 
+
+
+### 4. Test Locally Before Deploying
+Verify the storefront locally with Catalyst and run the verification suite:
+```bash
+catalyst serve --only slate
+npm run lint && npm test && npm run build
+```
+
+### 5. Deploy to Development & Production
+1. Deploy to **Development** first and verify on the generated `*.onslate.com` preview URL:
+   ```bash
+   catalyst deploy slate catalyst-store -ni
+   ```
+2. Once verified, promote to **Production**:
+   ```bash
+   catalyst deploy slate catalyst-store --production -ni
+   ```
+
+> **Note:** If you connected your GitHub repository in the Catalyst Console, pushing to `main` (or opening PRs for preview deploys) will automatically trigger Slate builds and deployments. Never commit `.env.local` or secret tokens to Git.
 
 ---
 
