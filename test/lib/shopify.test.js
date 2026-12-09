@@ -10,6 +10,7 @@ import {
   getProductRecommendations,
   getProducts,
   getShopInfo,
+  getSitemapHandles,
   removeFromCart,
   updateCartLines,
 } from "@/lib/shopify";
@@ -175,6 +176,15 @@ describe("shopify client", () => {
     });
     const colWithProducts = await getCollectionProducts({ handle: "summer" });
     expect(colWithProducts.products.items).toHaveLength(1);
+
+    global.fetch = mockFetchOk({
+      products: { edges: [{ node: { handle: "tee" } }] },
+      collections: { edges: [{ node: { handle: "summer" } }] },
+    });
+    expect(await getSitemapHandles()).toEqual({
+      productHandles: ["tee"],
+      collectionHandles: ["summer"],
+    });
   });
 
   it("creates, fetches, updates, and removes cart lines and tags cart-not-found errors", async () => {

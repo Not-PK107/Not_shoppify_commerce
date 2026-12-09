@@ -7,13 +7,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
+import { StorefrontPagination } from "@/components/layout/StorefrontPagination";
 import { CollectionCard } from "@/components/collection/CollectionCard";
 
 export const metadata = {
@@ -56,32 +50,18 @@ export default async function CollectionsPage({ searchParams }) {
             ))}
           </div>
 
-          {(pageInfo.hasPreviousPage || pageInfo.hasNextPage) && (
-            <Pagination className="mt-12 border-t pt-6">
-              <PaginationContent className="w-full justify-between">
-                <PaginationItem>
-                  {pageInfo.hasPreviousPage && pageInfo.startCursor ? (
-                    <PaginationPrevious
-                      href={`/collections?before=${encodeURIComponent(pageInfo.startCursor)}`}
-                      text="Previous Page"
-                      className="border border-border"
-                    />
-                  ) : (
-                    <span />
-                  )}
-                </PaginationItem>
-                <PaginationItem>
-                  {pageInfo.hasNextPage && pageInfo.endCursor ? (
-                    <PaginationNext
-                      href={`/collections?after=${encodeURIComponent(pageInfo.endCursor)}`}
-                      text="Next Page"
-                      className="border border-border"
-                    />
-                  ) : null}
-                </PaginationItem>
-              </PaginationContent>
-            </Pagination>
-          )}
+          <StorefrontPagination
+            previousHref={
+              pageInfo.hasPreviousPage && pageInfo.startCursor
+                ? `/collections?before=${encodeURIComponent(pageInfo.startCursor)}`
+                : null
+            }
+            nextHref={
+              pageInfo.hasNextPage && pageInfo.endCursor
+                ? `/collections?after=${encodeURIComponent(pageInfo.endCursor)}`
+                : null
+            }
+          />
         </>
       ) : (
         <Empty className="border py-16">

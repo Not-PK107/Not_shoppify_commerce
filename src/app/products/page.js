@@ -1,11 +1,9 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { Package, Search, X } from "lucide-react";
+import { Package } from "lucide-react";
 import { getProducts } from "@/lib/shopify";
 import { sanitizeSearchQuery } from "@/lib/format";
-import { Button } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button-variants";
-import { Input } from "@/components/ui/input";
 import {
   Empty,
   EmptyContent,
@@ -14,14 +12,9 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
+import { StorefrontPagination } from "@/components/layout/StorefrontPagination";
 import { ProductCard } from "@/components/product/ProductCard";
+import { ProductSearchForm } from "@/components/product/ProductSearchForm";
 import { ProductSortSelect } from "@/components/product/ProductSortSelect";
 
 export const metadata = {
@@ -90,41 +83,10 @@ export default async function ProductsPage({ searchParams }) {
         </div>
 
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <form
-            action="/products"
-            method="GET"
-            className="flex w-full max-w-md items-center gap-2"
-          >
-            {activeSort.value !== "CREATED_AT" && (
-              <input type="hidden" name="sort" value={activeSort.value} />
-            )}
-            <div className="relative flex-1">
-              <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                type="search"
-                name="q"
-                defaultValue={queryText}
-                placeholder="Search products..."
-                className="pl-9"
-              />
-            </div>
-            <Button type="submit" variant="secondary">
-              Search
-            </Button>
-            {queryText && (
-              <Link
-                href={
-                  activeSort.value !== "CREATED_AT"
-                    ? `/products?sort=${activeSort.value}`
-                    : "/products"
-                }
-                aria-label="Clear search"
-                className={buttonVariants({ variant: "ghost", size: "icon" })}
-              >
-                <X className="size-4" />
-              </Link>
-            )}
-          </form>
+          <ProductSearchForm
+            queryText={queryText}
+            activeSortValue={activeSort.value}
+          />
 
           <div className="flex items-center gap-4">
             <span className="text-sm text-muted-foreground">
@@ -149,32 +111,18 @@ export default async function ProductsPage({ searchParams }) {
             ))}
           </div>
 
-          {(pageInfo.hasPreviousPage || pageInfo.hasNextPage) && (
-            <Pagination className="mt-12 border-t pt-6">
-              <PaginationContent className="w-full justify-between">
-                <PaginationItem>
-                  {pageInfo.hasPreviousPage && pageInfo.startCursor ? (
-                    <PaginationPrevious
-                      href={buildPageHref({ nextBefore: pageInfo.startCursor })}
-                      text="Previous Page"
-                      className="border border-border"
-                    />
-                  ) : (
-                    <span />
-                  )}
-                </PaginationItem>
-                <PaginationItem>
-                  {pageInfo.hasNextPage && pageInfo.endCursor ? (
-                    <PaginationNext
-                      href={buildPageHref({ nextAfter: pageInfo.endCursor })}
-                      text="Next Page"
-                      className="border border-border"
-                    />
-                  ) : null}
-                </PaginationItem>
-              </PaginationContent>
-            </Pagination>
-          )}
+          <StorefrontPagination
+            previousHref={
+              pageInfo.hasPreviousPage && pageInfo.startCursor
+                ? buildPageHref({ nextBefore: pageInfo.startCursor })
+                : null
+            }
+            nextHref={
+              pageInfo.hasNextPage && pageInfo.endCursor
+                ? buildPageHref({ nextAfter: pageInfo.endCursor })
+                : null
+            }
+          />
         </>
       ) : (
         <Empty className="border py-16">

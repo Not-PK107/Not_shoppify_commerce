@@ -8,14 +8,6 @@ import { stripHtml } from "@/lib/format";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/card";
 import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
-import {
   Empty,
   EmptyContent,
   EmptyDescription,
@@ -23,13 +15,8 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
+import { StorefrontBreadcrumb } from "@/components/layout/StorefrontBreadcrumb";
+import { StorefrontPagination } from "@/components/layout/StorefrontPagination";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ProductSortSelect } from "@/components/product/ProductSortSelect";
 
@@ -140,25 +127,14 @@ export default async function CollectionDetailPage({ params, searchParams }) {
 
   return (
     <div className="storefront-container py-8 lg:py-12">
-      <Breadcrumb className="mb-6">
-        <BreadcrumbList className="text-xs sm:text-sm">
-          <BreadcrumbItem>
-            <BreadcrumbLink render={<Link href="/" />}>Home</BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbLink render={<Link href="/collections" />}>
-              Collections
-            </BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbPage className="truncate font-medium">
-              {collection.title}
-            </BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
+      <StorefrontBreadcrumb
+        className="mb-6"
+        items={[
+          { href: "/", label: "Home" },
+          { href: "/collections", label: "Collections" },
+        ]}
+        current={collection.title}
+      />
 
       {/* Collection Header */}
       <Card className="storefront-surface-hero mb-10 gap-0 py-0 shadow-(--storefront-shadow-card)">
@@ -213,32 +189,18 @@ export default async function CollectionDetailPage({ params, searchParams }) {
             ))}
           </div>
 
-          {(pageInfo.hasPreviousPage || pageInfo.hasNextPage) && (
-            <Pagination className="mt-12 border-t pt-6">
-              <PaginationContent className="w-full justify-between">
-                <PaginationItem>
-                  {pageInfo.hasPreviousPage && pageInfo.startCursor ? (
-                    <PaginationPrevious
-                      href={buildPageHref({ nextBefore: pageInfo.startCursor })}
-                      text="Previous Page"
-                      className="border border-border"
-                    />
-                  ) : (
-                    <span />
-                  )}
-                </PaginationItem>
-                <PaginationItem>
-                  {pageInfo.hasNextPage && pageInfo.endCursor ? (
-                    <PaginationNext
-                      href={buildPageHref({ nextAfter: pageInfo.endCursor })}
-                      text="Next Page"
-                      className="border border-border"
-                    />
-                  ) : null}
-                </PaginationItem>
-              </PaginationContent>
-            </Pagination>
-          )}
+          <StorefrontPagination
+            previousHref={
+              pageInfo.hasPreviousPage && pageInfo.startCursor
+                ? buildPageHref({ nextBefore: pageInfo.startCursor })
+                : null
+            }
+            nextHref={
+              pageInfo.hasNextPage && pageInfo.endCursor
+                ? buildPageHref({ nextAfter: pageInfo.endCursor })
+                : null
+            }
+          />
         </>
       ) : (
         <Empty className="border py-16">

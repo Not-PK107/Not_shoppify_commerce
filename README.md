@@ -4,6 +4,8 @@
 
 Next.js Shopify Storefront is a full-stack e-commerce application built with the Next.js App Router, React 19, Tailwind CSS v4, Base UI / shadcn/ui, and the Shopify Storefront GraphQL API. It pairs a minimal, responsive storefront UI with server-side Shopify catalog queries, `httpOnly` cookie-backed cart sessions, and Shopify's hosted checkout.
 
+[![CI](https://github.com/Not-PK107/Not_shoppify_commerce/actions/workflows/ci.yml/badge.svg)](https://github.com/Not-PK107/Not_shoppify_commerce/actions/workflows/ci.yml)
+[![Version](https://img.shields.io/github/v/tag/Not-PK107/Not_shoppify_commerce?label=version&sort=semver)](https://github.com/Not-PK107/Not_shoppify_commerce/releases)
 [![Next.js](https://img.shields.io/badge/Next.js-16.4.6-000000?style=flat&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19.3.0-149ECA?style=flat&logo=react&logoColor=white)](https://react.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.3.3-06B6D4?style=flat&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
@@ -79,12 +81,6 @@ SHOPIFY_STOREFRONT_ACCESS_TOKEN=your_storefront_access_token
 SHOPIFY_API_VERSION=2025-01
 ```
 
-| Variable | Required | Scope | Description |
-| --- | --- | --- | --- |
-| `SHOPIFY_STORE_DOMAIN` | Yes | Server-only | Your Shopify store domain (e.g., `my-store.myshopify.com`). Protocol and trailing slashes are normalized automatically. |
-| `SHOPIFY_STOREFRONT_ACCESS_TOKEN` | Yes | Server-only | Storefront API access token sent via `X-Shopify-Storefront-Access-Token` to authenticate GraphQL requests. Never exposed to the browser. |
-| `SHOPIFY_API_VERSION` | No | Server-only | Shopify Storefront API release version (defaults to `2025-01`). |
-
 ### 3. Run the Development Server
 
 Start the local development server:
@@ -105,17 +101,7 @@ npm run start
 
 ---
 
-## Key Features
 
-### Storefront & Discovery
-- **Homepage (`/`):** Dynamic store branding (`getShopInfo`), store hero banner, and a 4-column `Latest Products` showcase.
-- **Product Catalogue (`/products`):** Keyword search (`?q=`), sorting (`Newest`, `Best Selling`, `Price: Low to High`, `Price: High to Low`, `Title: A–Z`), and cursor-based pagination (`12` products per page).
-- **Collections (`/collections` & `/collections/[handle]`):** Paginated collection directory and collection detail pages with hero banners, breadcrumbs, sorting (`Featured`, `Best Selling`, `Newest`, `Price: Low to High`, `Price: High to Low`, `Title: A–Z`), and product grids.
-- **Product Detail Pages (`/products/[handle]`):** Multi-image gallery (`ProductGallery`), variant/option selector (`ToggleGroup`) with stock awareness, quantity stepper, sale price comparison, and `You May Also Like` recommendations.
-
-### Shopping Bag & Checkout
-- **Slide-Over Bag (`CartDrawer`):** Accessible from the sticky header (`SiteHeader`), with live item counts, quantity steppers (`1–99`), item removal, and subtotal calculation (`formatMoney`).
-- **Server-Synced Cart & Hosted Checkout:** Cart mutations execute through Next.js Server Actions (`src/app/actions/cart.js`) backed by an `httpOnly` cookie (`shopify_cart_id`), and redirect directly to Shopify's verified `https://` hosted `checkoutUrl`.
 
 ---
 

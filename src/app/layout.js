@@ -1,15 +1,10 @@
-import { Geist, Noto_Serif, Public_Sans } from "next/font/google";
+import { Noto_Serif, Public_Sans } from "next/font/google";
 import "./globals.css";
 import { getShopInfo } from "@/lib/shopify";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
 
 const notoSerif = Noto_Serif({
   variable: "--font-noto-serif",
@@ -73,7 +68,7 @@ export default async function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${notoSerif.variable} ${publicSans.variable} h-full antialiased`}
+      className={`${notoSerif.variable} ${publicSans.variable} h-full antialiased`}
     >
       <body className="storefront-canvas flex min-h-full flex-col">
         <CartProvider>

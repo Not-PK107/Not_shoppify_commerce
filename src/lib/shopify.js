@@ -349,6 +349,30 @@ export async function getShopInfo() {
   };
 }
 
+const EMPTY_PAGE_INFO = {
+  hasNextPage: false,
+  hasPreviousPage: false,
+  startCursor: null,
+  endCursor: null,
+};
+
+function buildPaginationVariables({
+  first = 12,
+  after = null,
+  last = null,
+  before = null,
+}) {
+  const isBackward = Boolean(before);
+  const pageSize = isBackward ? last || first : first;
+
+  return {
+    first: isBackward ? null : pageSize,
+    after: isBackward ? null : after || null,
+    last: isBackward ? pageSize : null,
+    before: isBackward ? before : null,
+  };
+}
+
 /**
  * List products with optional search query, sorting, and forward/backward cursor pagination.
  */
@@ -361,8 +385,12 @@ export async function getProducts({
   reverse = true,
   query: searchQuery = "",
 } = {}) {
-  const isBackward = Boolean(before);
-  const pageSize = isBackward ? last || first : first;
+  const paginationVars = buildPaginationVariables({
+    first,
+    after,
+    last,
+    before,
+  });
 
   const query = /* GraphQL */ `
     ${IMAGE_FRAGMENT}
@@ -405,10 +433,7 @@ export async function getProducts({
   const data = await shopifyFetch({
     query,
     variables: {
-      first: isBackward ? null : pageSize,
-      after: isBackward ? null : after || null,
-      last: isBackward ? pageSize : null,
-      before: isBackward ? before : null,
+      ...paginationVars,
       sortKey,
       reverse,
       query: searchQuery || null,
@@ -420,12 +445,7 @@ export async function getProducts({
   const connection = data?.products;
   return {
     products: removeEdgesAndNodes(connection).map(normalizeProduct),
-    pageInfo: connection?.pageInfo || {
-      hasNextPage: false,
-      hasPreviousPage: false,
-      startCursor: null,
-      endCursor: null,
-    },
+    pageInfo: connection?.pageInfo || EMPTY_PAGE_INFO,
   };
 }
 
@@ -491,8 +511,12 @@ export async function getCollections({
   last = null,
   before = null,
 } = {}) {
-  const isBackward = Boolean(before);
-  const pageSize = isBackward ? last || first : first;
+  const paginationVars = buildPaginationVariables({
+    first,
+    after,
+    last,
+    before,
+  });
 
   const query = /* GraphQL */ `
     ${IMAGE_FRAGMENT}
@@ -527,12 +551,7 @@ export async function getCollections({
 
   const data = await shopifyFetch({
     query,
-    variables: {
-      first: isBackward ? null : pageSize,
-      after: isBackward ? null : after || null,
-      last: isBackward ? pageSize : null,
-      before: isBackward ? before : null,
-    },
+    variables: paginationVars,
     revalidate: 60,
     tags: ["collections"],
   });
@@ -540,12 +559,45 @@ export async function getCollections({
   const connection = data?.collections;
   return {
     collections: removeEdgesAndNodes(connection).map(normalizeCollection),
-    pageInfo: connection?.pageInfo || {
-      hasNextPage: false,
-      hasPreviousPage: false,
-      startCursor: null,
-      endCursor: null,
-    },
+    pageInfo: connection?.pageInfo || EMPTY_PAGE_INFO,
+  };
+}
+
+/**
+ * Lightweight handle-only query for sitemap generation.
+ */
+export async function getSitemapHandles({ first = 100 } = {}) {
+  const query = /* GraphQL */ `
+    query GetSitemapHandles($first: Int!) {
+      products(first: $first) {
+        edges {
+          node {
+            handle
+          }
+        }
+      }
+      collections(first: $first) {
+        edges {
+          node {
+            handle
+          }
+        }
+      }
+    }
+  `;
+
+  const data = await shopifyFetch({
+    query,
+    variables: { first },
+    revalidate: 300,
+    tags: ["products", "collections"],
+  });
+
+  return {
+    productHandles: removeEdgesAndNodes(data?.products).map((p) => p.handle),
+    collectionHandles: removeEdgesAndNodes(data?.collections).map(
+      (c) => c.handle
+    ),
   };
 }
 
@@ -589,8 +641,12 @@ export async function getCollectionProducts({
 } = {}) {
   if (!handle) return null;
 
-  const isBackward = Boolean(before);
-  const pageSize = isBackward ? last || first : first;
+  const paginationVars = buildPaginationVariables({
+    first,
+    after,
+    last,
+    before,
+  });
 
   const query = /* GraphQL */ `
     ${IMAGE_FRAGMENT}
@@ -637,10 +693,7 @@ export async function getCollectionProducts({
     query,
     variables: {
       handle,
-      first: isBackward ? null : pageSize,
-      after: isBackward ? null : after || null,
-      last: isBackward ? pageSize : null,
-      before: isBackward ? before : null,
+      ...paginationVars,
       sortKey,
       reverse,
     },

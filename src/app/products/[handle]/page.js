@@ -1,20 +1,10 @@
-import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import {
-  getProductByHandle,
-  getProductRecommendations,
-} from "@/lib/shopify";
+import { getProductByHandle } from "@/lib/shopify";
 import { stripHtml } from "@/lib/format";
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
+import { StorefrontBreadcrumb } from "@/components/layout/StorefrontBreadcrumb";
 import { ProductDetailsClient } from "@/components/product/ProductDetailsClient";
-import { ProductCard } from "@/components/product/ProductCard";
+import { RelatedProducts } from "@/components/product/RelatedProducts";
 
 export async function generateMetadata({ params }) {
   const { handle } = await params;
@@ -66,53 +56,22 @@ export default async function ProductDetailPage({ params }) {
     notFound();
   }
 
-  const recommendations = await getProductRecommendations(product.id).catch(
-    () => []
-  );
-  const relatedProducts = recommendations
-    .filter((item) => item.id !== product.id)
-    .slice(0, 4);
-
   return (
     <div className="storefront-container py-8 lg:py-12">
-      <Breadcrumb className="mb-8">
-        <BreadcrumbList className="text-xs sm:text-sm">
-          <BreadcrumbItem>
-            <BreadcrumbLink render={<Link href="/" />}>Home</BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbLink render={<Link href="/products" />}>
-              All Products
-            </BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbPage className="truncate font-medium">
-              {product.title}
-            </BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
+      <StorefrontBreadcrumb
+        className="mb-8"
+        items={[
+          { href: "/", label: "Home" },
+          { href: "/products", label: "All Products" },
+        ]}
+        current={product.title}
+      />
 
       <ProductDetailsClient key={product.id} product={product} />
 
-      {relatedProducts.length > 0 && (
-        <section className="mt-16 border-t border-border pt-14 lg:mt-24">
-          <div className="mb-8 space-y-1">
-            <p className="storefront-kicker">Recommended</p>
-            <h2 className="storefront-heading text-2xl font-semibold">
-              You May Also Like
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-4">
-            {relatedProducts.map((item) => (
-              <ProductCard key={item.id} product={item} />
-            ))}
-          </div>
-        </section>
-      )}
+      <Suspense fallback={null}>
+        <RelatedProducts productId={product.id} />
+      </Suspense>
     </div>
   );
 }

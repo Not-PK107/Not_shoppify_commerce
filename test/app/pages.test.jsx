@@ -13,6 +13,7 @@ const { mockNotFound, mockShopify } = vi.hoisted(() => ({
     getCollections: vi.fn(),
     getCollectionByHandle: vi.fn(),
     getCollectionProducts: vi.fn(),
+    getSitemapHandles: vi.fn(),
   },
 }));
 
@@ -33,6 +34,7 @@ import ProductsPage from "@/app/products/page";
 import ProductDetailPage, {
   generateMetadata as generateProductMetadata,
 } from "@/app/products/[handle]/page";
+import { RelatedProducts } from "@/components/product/RelatedProducts";
 import CollectionsPage from "@/app/collections/page";
 import CollectionDetailPage, {
   generateMetadata as generateCollectionMetadata,
@@ -123,6 +125,12 @@ describe("App Router pages", () => {
       params: Promise.resolve({ handle: "tee" }),
     });
     render(ui);
+    expect(
+      screen.getByRole("heading", { name: "Sample Tee" })
+    ).toBeInTheDocument();
+
+    const relatedUi = await RelatedProducts({ productId: "p1" });
+    render(relatedUi);
     expect(screen.getByText("Related Cap")).toBeInTheDocument();
   });
 
@@ -166,11 +174,9 @@ describe("App Router pages", () => {
     expect(robotsConfig.rules[0].disallow).toContain("/api/");
     expect(robotsConfig.sitemap).toMatch(/\/sitemap\.xml$/);
 
-    mockShopify.getProducts.mockResolvedValue({
-      products: [{ handle: "tee" }],
-    });
-    mockShopify.getCollections.mockResolvedValue({
-      collections: [{ handle: "summer" }],
+    mockShopify.getSitemapHandles.mockResolvedValue({
+      productHandles: ["tee"],
+      collectionHandles: ["summer"],
     });
 
     const entries = await sitemap();
@@ -183,8 +189,7 @@ describe("App Router pages", () => {
       ])
     );
 
-    mockShopify.getProducts.mockRejectedValue(new Error("Offline"));
-    mockShopify.getCollections.mockRejectedValue(new Error("Offline"));
+    mockShopify.getSitemapHandles.mockRejectedValue(new Error("Offline"));
     const fallbackEntries = await sitemap();
     expect(fallbackEntries).toHaveLength(3);
   });
