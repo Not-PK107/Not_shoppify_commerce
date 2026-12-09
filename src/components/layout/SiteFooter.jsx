@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Separator } from "@/components/ui/separator";
 
-export function SiteFooter({ shopName = "Storefront", shopDescription = "" }) {
+export function SiteFooter({ shopName = "Catalyst Store", shopDescription = "" }) {
   return (
     <footer className="storefront-surface-footer border-t border-border">
       <div className="storefront-container py-12 lg:py-16">

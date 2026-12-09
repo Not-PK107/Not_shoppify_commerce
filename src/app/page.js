@@ -20,7 +20,7 @@ export default async function HomePage() {
   const shop =
     shopResult.status === "fulfilled"
       ? shopResult.value
-      : { name: "Storefront", description: "" };
+      : { name: "Catalyst Store", description: "" };
   const products =
     productsResult.status === "fulfilled" ? productsResult.value.products : [];
   const pageInfo =

@@ -49,7 +49,7 @@ describe("shopify client", () => {
       shop: { name: "Acme", description: "Quality goods" },
     });
     const shop = await getShopInfo();
-    expect(shop).toEqual({ name: "Acme", description: "Quality goods" });
+    expect(shop).toEqual({ name: "Catalyst Store", description: "Quality goods" });
     expect(global.fetch).toHaveBeenCalledWith(
       "https://demo-store.myshopify.com/api/2025-01/graphql.json",
       expect.objectContaining({
@@ -62,15 +62,20 @@ describe("shopify client", () => {
     );
 
     global.fetch = mockFetchOk({ shop: null });
-    expect(await getShopInfo()).toEqual({ name: "Storefront", description: "" });
+    expect(await getShopInfo()).toEqual({
+      name: "Catalyst Store",
+      description: "",
+    });
 
+    process.env.SHOPIFY_STORE_NAME = "Custom Shop";
     global.fetch = mockFetchOk({
-      shop: { name: "PK stores", description: "Test" },
+      shop: { name: "Upstream Name", description: "Test" },
     });
     expect(await getShopInfo()).toEqual({
-      name: "Modern Storefront",
+      name: "Custom Shop",
       description: "Test",
     });
+    delete process.env.SHOPIFY_STORE_NAME;
   });
 
   it("fetches and normalizes products for forward and backward pagination", async () => {

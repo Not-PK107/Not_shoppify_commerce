@@ -37,7 +37,7 @@ function SearchQuerySync({ pathname, onSync }) {
   return null;
 }
 
-export function SiteHeader({ shopName = "Storefront" }) {
+export function SiteHeader({ shopName = "Catalyst Store" }) {
   const pathname = usePathname();
   const router = useRouter();
   const { totalQuantity, openCart } = useCart();

@@ -31,7 +31,7 @@ export async function generateMetadata() {
 
   try {
     const shop = await getShopInfo();
-    const title = shop.name || "Storefront";
+    const title = shop.name || "Catalyst Store";
     const description = shop.description || fallbackDescription;
 
     return {
@@ -56,14 +56,14 @@ export async function generateMetadata() {
   } catch {
     return {
       metadataBase: new URL(siteUrl),
-      title: "Storefront",
+      title: "Catalyst Store",
       description: fallbackDescription,
     };
   }
 }
 
 export default async function RootLayout({ children }) {
-  let shop = { name: "Storefront", description: "" };
+  let shop = { name: "Catalyst Store", description: "" };
   try {
     shop = await getShopInfo();
   } catch {

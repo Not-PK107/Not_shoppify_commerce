@@ -340,17 +340,12 @@ export async function getShopInfo() {
     tags: ["shop"],
   });
 
-  const shop = data?.shop || { name: "Storefront", description: "" };
-  const customName = process.env.SHOPIFY_STORE_NAME?.trim();
-  const normalizedName =
-    customName ||
-    (/^pk\s*stores?$/i.test(shop.name?.trim() || "")
-      ? "Modern Storefront"
-      : shop.name || "Storefront");
+  const shop = data?.shop || { name: "Catalyst Store", description: "" };
+  const name = process.env.SHOPIFY_STORE_NAME?.trim() || "Catalyst Store";
 
   return {
     ...shop,
-    name: normalizedName,
+    name,
   };
 }
 
