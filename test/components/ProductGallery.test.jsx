@@ -16,7 +16,9 @@ describe("ProductGallery", () => {
       />
     );
     expect(screen.getByRole("img")).toHaveAttribute("alt", "Only");
-    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("region", { name: "Product image thumbnails" })
+    ).not.toBeInTheDocument();
   });
 
   it("renders thumbnails and calls onSelectImage when clicked", () => {
@@ -37,5 +39,30 @@ describe("ProductGallery", () => {
     const thumb2 = screen.getByRole("button", { name: "View image 2 of Item" });
     fireEvent.click(thumb2);
     expect(onSelectImage).toHaveBeenCalledWith("https://cdn.shopify.com/2.jpg");
+  });
+
+  it("supports touch swipe navigation and opens zoom dialog", () => {
+    const onSelectImage = vi.fn();
+    const images = [
+      { url: "https://cdn.shopify.com/1.jpg", altText: "Img 1" },
+      { url: "https://cdn.shopify.com/2.jpg", altText: "Img 2" },
+    ];
+    render(
+      <ProductGallery
+        images={images}
+        title="Item"
+        activeImageUrl="https://cdn.shopify.com/1.jpg"
+        onSelectImage={onSelectImage}
+      />
+    );
+
+    const zoomBtn = screen.getByRole("button", { name: "Zoom image of Item" });
+    const card = zoomBtn.closest("[data-slot='card']");
+    fireEvent.touchStart(card, { touches: [{ clientX: 200 }] });
+    fireEvent.touchEnd(card, { changedTouches: [{ clientX: 100 }] });
+    expect(onSelectImage).toHaveBeenCalledWith("https://cdn.shopify.com/2.jpg");
+
+    fireEvent.click(zoomBtn);
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 });

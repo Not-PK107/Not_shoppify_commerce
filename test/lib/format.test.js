@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { formatMoney, sanitizeSearchQuery, stripHtml } from "@/lib/format";
+import {
+  formatMoney,
+  sanitizeProductHtml,
+  sanitizeSearchQuery,
+  stripHtml,
+} from "@/lib/format";
 
 describe("formatMoney", () => {
   it("formats standard USD MoneyV2 values", () => {
@@ -58,5 +63,24 @@ describe("sanitizeSearchQuery", () => {
     expect(sanitizeSearchQuery("   ")).toBe("");
     expect(sanitizeSearchQuery(null)).toBe("");
     expect(sanitizeSearchQuery(undefined)).toBe("");
+  });
+});
+
+describe("sanitizeProductHtml", () => {
+  it("preserves safe formatting and strips scripts, event handlers, and unsafe links", () => {
+    const input =
+      '<p onclick="alert(1)">Hello <strong>world</strong></p><ul><li>One</li></ul><script>alert(1)</script><a href="javascript:evil()">bad</a><a href="https://example.com">good</a>';
+    const output = sanitizeProductHtml(input);
+    expect(output).toContain("<p>Hello <strong>world</strong></p>");
+    expect(output).toContain("<ul><li>One</li></ul>");
+    expect(output).not.toContain("<script");
+    expect(output).not.toContain("onclick");
+    expect(output).not.toContain("javascript:");
+    expect(output).toContain('<a href="https://example.com" rel="noopener noreferrer">good</a>');
+  });
+
+  it("handles empty or non-string inputs", () => {
+    expect(sanitizeProductHtml("")).toBe("");
+    expect(sanitizeProductHtml(null)).toBe("");
   });
 });

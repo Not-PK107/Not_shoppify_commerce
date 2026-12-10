@@ -75,6 +75,7 @@ const PRODUCT_DETAIL_FRAGMENT = /* GraphQL */ `
     handle
     title
     description
+    descriptionHtml
     availableForSale
     productType
     vendor

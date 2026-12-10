@@ -5,6 +5,30 @@ import { stripHtml } from "@/lib/format";
 import { StorefrontBreadcrumb } from "@/components/layout/StorefrontBreadcrumb";
 import { ProductDetailsClient } from "@/components/product/ProductDetailsClient";
 import { RelatedProducts } from "@/components/product/RelatedProducts";
+import { Skeleton } from "@/components/ui/skeleton";
+
+function RelatedProductsSkeleton() {
+  return (
+    <section
+      aria-label="Loading recommendations"
+      className="mt-16 border-t border-border pt-14 lg:mt-24"
+    >
+      <div className="mb-8 space-y-2">
+        <Skeleton className="h-3 w-24" />
+        <Skeleton className="h-7 w-48" />
+      </div>
+      <div className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, idx) => (
+          <div key={idx} className="space-y-3">
+            <Skeleton className="aspect-[4/5] w-full" />
+            <Skeleton className="h-4 w-3/4" />
+            <Skeleton className="h-4 w-1/3" />
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 export async function generateMetadata({ params }) {
   const { handle } = await params;
@@ -69,7 +93,7 @@ export default async function ProductDetailPage({ params }) {
 
       <ProductDetailsClient key={product.id} product={product} />
 
-      <Suspense fallback={null}>
+      <Suspense fallback={<RelatedProductsSkeleton />}>
         <RelatedProducts productId={product.id} />
       </Suspense>
     </div>

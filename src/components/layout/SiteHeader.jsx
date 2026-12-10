@@ -86,20 +86,20 @@ export function SiteHeader({ shopName = "Catalyst Store" }) {
               <Menu className="size-5" />
             </SheetTrigger>
             <SheetContent side="left" className="w-80 p-0">
-              <SheetHeader className="border-b px-6 py-4 text-left">
+              <SheetHeader className="border-b px-6 py-4 text-start">
                 <SheetTitle className="text-base font-semibold tracking-tight">
                   {shopName}
                 </SheetTitle>
               </SheetHeader>
               <div className="flex flex-col gap-6 p-6">
                 <form onSubmit={handleSearchSubmit} className="relative">
-                  <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                  <Search className="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
                     type="search"
                     placeholder="Search products..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-9"
+                    className="ps-9"
                   />
                 </form>
 

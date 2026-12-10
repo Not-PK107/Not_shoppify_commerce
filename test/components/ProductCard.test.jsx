@@ -1,6 +1,11 @@
-import { describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { ProductCard } from "@/components/product/ProductCard";
+
+const mockAddItem = vi.fn();
+vi.mock("@/components/cart/CartProvider", () => ({
+  useCart: () => ({ addItem: mockAddItem, isPending: false }),
+}));
 
 const baseProduct = {
   id: "prod-1",
@@ -24,6 +29,7 @@ const baseProduct = {
   variants: [
     {
       id: "v1",
+      availableForSale: true,
       price: { amount: "25.00", currencyCode: "USD" },
       compareAtPrice: null,
     },
@@ -31,6 +37,10 @@ const baseProduct = {
 };
 
 describe("ProductCard", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
   it("returns null when product is null", () => {
     const { container } = render(<ProductCard product={null} />);
     expect(container).toBeEmptyDOMElement();
@@ -41,7 +51,7 @@ describe("ProductCard", () => {
     expect(screen.getByText("Classic Tee")).toBeInTheDocument();
     expect(screen.getByText("Apparel")).toBeInTheDocument();
     expect(screen.getByText("$25.00")).toBeInTheDocument();
-    expect(screen.getByRole("link")).toHaveAttribute(
+    expect(screen.getAllByRole("link")[0]).toHaveAttribute(
       "href",
       "/products/classic-tee"
     );
@@ -79,5 +89,30 @@ describe("ProductCard", () => {
     };
     render(<ProductCard product={mixedProduct} />);
     expect(screen.queryByText("Sale")).not.toBeInTheDocument();
+  });
+
+  it("shows From price for multi-price products and triggers quick add", () => {
+    const rangedProduct = {
+      ...baseProduct,
+      priceRange: {
+        minVariantPrice: { amount: "25.00", currencyCode: "USD" },
+        maxVariantPrice: { amount: "45.00", currencyCode: "USD" },
+      },
+      variants: [
+        {
+          id: "v1",
+          availableForSale: true,
+          price: { amount: "25.00", currencyCode: "USD" },
+          compareAtPrice: null,
+        },
+      ],
+    };
+    render(<ProductCard product={rangedProduct} />);
+    expect(screen.getByText("From $25.00")).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Quick add Classic Tee to bag" })
+    );
+    expect(mockAddItem).toHaveBeenCalledWith("v1", 1);
   });
 });

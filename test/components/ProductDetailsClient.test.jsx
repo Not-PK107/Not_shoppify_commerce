@@ -122,4 +122,16 @@ describe("ProductDetailsClient", () => {
     expect(screen.getByText("Out of Stock")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sold Out" })).toBeDisabled();
   });
+
+  it("renders sanitized descriptionHtml when provided", () => {
+    const richProduct = {
+      ...multiVariantProduct,
+      descriptionHtml:
+        '<p>Rich <strong>cotton</strong></p><ul><li>Breathable</li></ul><script>alert("xss")</script>',
+    };
+    render(<ProductDetailsClient product={richProduct} />);
+    expect(screen.getByText("cotton").tagName).toBe("STRONG");
+    expect(screen.getByText("Breathable")).toBeInTheDocument();
+    expect(document.querySelector("script")).toBeNull();
+  });
 });

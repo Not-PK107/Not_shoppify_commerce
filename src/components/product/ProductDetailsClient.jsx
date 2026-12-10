@@ -6,9 +6,9 @@ import {
   Loader2,
   Minus,
   Plus,
+  RefreshCw,
   ShieldCheck,
   ShoppingBag,
-  Truck,
 } from "lucide-react";
 import { useCart } from "@/components/cart/CartProvider";
 import { ProductGallery } from "@/components/product/ProductGallery";
@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { formatMoney } from "@/lib/format";
+import { formatMoney, sanitizeProductHtml } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 function findMatchingVariant(variants, selectedOptions) {
@@ -155,13 +155,18 @@ export function ProductDetailsClient({ product }) {
     );
   }
 
+  const sanitizedDescriptionHtml = useMemo(
+    () => sanitizeProductHtml(product.descriptionHtml),
+    [product.descriptionHtml]
+  );
+
   function handleAddToCart() {
     if (!selectedVariant?.id || !isAvailable) return;
     addItem(selectedVariant.id, quantity);
   }
 
   return (
-    <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
+    <div className="grid grid-cols-1 gap-10 pb-20 sm:pb-0 lg:grid-cols-12 lg:gap-14">
       <div className="lg:col-span-7">
         <ProductGallery
           images={galleryImages}
@@ -262,9 +267,9 @@ export function ProductDetailsClient({ product }) {
             </div>
           )}
 
-          {/* Quantity + Add to Cart */}
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <div className="storefront-control-frame inline-flex h-10 items-center justify-between px-1 sm:w-32">
+          {/* Quantity + Add to Cart (sticky bottom bar on mobile, inline on sm+) */}
+          <div className="fixed inset-x-0 bottom-0 z-30 flex flex-row items-center gap-3 border-t border-border bg-background/95 px-4 py-3 backdrop-blur-md sm:static sm:z-auto sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+            <div className="storefront-control-frame inline-flex h-10 w-28 shrink-0 items-center justify-between px-1 sm:w-32">
               <Button
                 type="button"
                 variant="ghost"
@@ -320,20 +325,27 @@ export function ProductDetailsClient({ product }) {
                 <span>Secure checkout via Shopify</span>
               </div>
               <div className="flex items-center gap-2.5">
-                <Truck className="size-4 shrink-0 text-foreground" />
-                <span>Real-time inventory & pricing</span>
+                <RefreshCw className="size-4 shrink-0 text-foreground" />
+                <span>Live inventory &amp; instant pricing</span>
               </div>
             </CardContent>
           </Card>
 
-          {product.description && (
+          {(sanitizedDescriptionHtml || product.description) && (
             <div className="space-y-2 pt-2">
               <h2 className="storefront-heading text-sm font-semibold">
                 Description
               </h2>
-              <p className="text-sm leading-relaxed whitespace-pre-line text-muted-foreground">
-                {product.description}
-              </p>
+              {sanitizedDescriptionHtml ? (
+                <div
+                  className="text-sm leading-relaxed text-muted-foreground [&_a]:underline [&_a]:underline-offset-4 hover:[&_a]:text-foreground [&_blockquote]:border-s-2 [&_blockquote]:border-border [&_blockquote]:ps-3 [&_h1]:mt-3 [&_h1]:font-semibold [&_h1]:text-foreground [&_h2]:mt-3 [&_h2]:font-semibold [&_h2]:text-foreground [&_h3]:mt-2.5 [&_h3]:font-semibold [&_h3]:text-foreground [&_li]:my-0.5 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:ps-5 [&_p]:mb-3 [&_p:last-child]:mb-0 [&_strong]:font-semibold [&_strong]:text-foreground [&_ul]:my-2 [&_ul]:list-disc [&_ul]:ps-5"
+                  dangerouslySetInnerHTML={{ __html: sanitizedDescriptionHtml }}
+                />
+              ) : (
+                <p className="text-sm leading-relaxed whitespace-pre-line text-muted-foreground">
+                  {product.description}
+                </p>
+              )}
             </div>
           )}
         </div>

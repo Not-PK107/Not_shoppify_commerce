@@ -70,6 +70,7 @@ export default async function RootLayout({ children }) {
   return (
     <html
       lang="en"
+      dir={process.env.NEXT_PUBLIC_LOCALE_DIR === "rtl" ? "rtl" : "ltr"}
       suppressHydrationWarning
       className={`dark ${notoSerif.variable} ${publicSans.variable} h-full antialiased`}
     >
