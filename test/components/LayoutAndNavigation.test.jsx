@@ -113,25 +113,25 @@ describe("Layout, Collection, Sort & Pagination components", () => {
   });
 
   it("ThemeToggle toggles dark class on documentElement and persists to localStorage", () => {
-    document.documentElement.classList.remove("dark");
+    document.documentElement.classList.add("dark");
     localStorage.removeItem("theme");
 
     render(<ThemeToggle />);
 
-    const toggle = screen.getByRole("button", { name: "Switch to dark mode" });
-    expect(toggle).toHaveAttribute("aria-pressed", "false");
+    const toggle = screen.getByRole("button", { name: "Switch to light mode" });
+    expect(toggle).toHaveAttribute("aria-pressed", "true");
 
     fireEvent.click(toggle);
-    expect(document.documentElement.classList.contains("dark")).toBe(true);
-    expect(localStorage.getItem("theme")).toBe("dark");
-    expect(
-      screen.getByRole("button", { name: "Switch to light mode" })
-    ).toHaveAttribute("aria-pressed", "true");
-
-    fireEvent.click(
-      screen.getByRole("button", { name: "Switch to light mode" })
-    );
     expect(document.documentElement.classList.contains("dark")).toBe(false);
     expect(localStorage.getItem("theme")).toBe("light");
+    expect(
+      screen.getByRole("button", { name: "Switch to dark mode" })
+    ).toHaveAttribute("aria-pressed", "false");
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Switch to dark mode" })
+    );
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(localStorage.getItem("theme")).toBe("dark");
   });
 });
